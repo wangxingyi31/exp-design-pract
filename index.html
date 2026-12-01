@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>生物统计与试验设计 · 常用试验设计练习坊（学生端）</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#2563eb; --brand-soft:#dbeafe;
+    --ok:#059669; --ok-soft:#d1fae5; --bad:#dc2626; --bad-soft:#fee2e2;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#0ea5e9);color:#fff;padding:26px 20px 18px}
+  header h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px}
+  header p{margin:0;opacity:.92;font-size:13.5px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  nav button{cursor:pointer;border:0;padding:8px 15px;border-radius:999px;
+             background:rgba(255,255,255,.16);color:#fff;font-size:13.5px;transition:.2s;font-family:inherit}
+  nav button:hover{background:rgba(255,255,255,.3)}
+  nav button.active{background:#fff;color:#1e3a8a;font-weight:700}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 70px}
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:var(--radius);padding:18px 20px;
+        box-shadow:0 1px 3px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.05);margin-bottom:16px}
+  .card h2{margin:0 0 8px;font-size:18px}
+  .card h3{margin:18px 0 8px;font-size:14.5px;color:#374151}
+  .card h3:first-child{margin-top:0}
+  .tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;
+       background:var(--brand-soft);color:#1d4ed8;margin:0 6px 8px 0}
+  .task{background:#f8fafc;border-left:4px solid var(--brand);border-radius:8px;
+        padding:12px 14px;font-size:14px;margin:10px 0}
+  .hint{font-size:13px;color:var(--muted);margin:6px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:14px 0 4px}
+  .controls label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+  .controls input,.controls select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;
+        font-size:14px;width:118px;background:#fff;color:var(--ink);font-family:inherit}
+  button.primary{cursor:pointer;border:0;padding:10px 18px;border-radius:10px;background:var(--brand);
+        color:#fff;font-size:14px;font-weight:600;transition:.2s;font-family:inherit}
+  button.primary:hover{background:#1d4ed8}
+  button.ghost{cursor:pointer;border:1px solid var(--line);padding:9px 16px;border-radius:10px;
+        background:#fff;font-size:14px;font-family:inherit}
+  button.ghost:hover{border-color:#cbd5e1;background:#f8fafc}
+  .board{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;padding:12px;background:#fbfdff;
+         border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+  .cell{width:54px;height:44px;display:flex;align-items:center;justify-content:center;
+        border-radius:8px;border:1.5px solid;font-size:13px;font-weight:700;flex:0 0 auto}
+  .cell.small{width:44px;height:38px;font-size:12px}
+  .row-label{flex:0 0 auto;width:64px;font-size:13px;color:var(--muted);text-align:right;padding-right:6px;align-self:center}
+  .grid-row{display:flex;gap:8px;flex-wrap:nowrap;margin-bottom:8px;align-items:center}
+  .subblock{margin-bottom:12px;border-bottom:1px dashed var(--line);padding-bottom:10px;width:100%}
+  .block-label{font-size:13px;color:#64748b;font-weight:600;margin-bottom:6px}
+  .main-plot{border:2px dashed #94a3b8;border-radius:10px;padding:8px;background:#f8fafc;margin-right:8px}
+  .main-label{font-size:12px;color:#475569;font-weight:700;margin-bottom:6px}
+  table.data{border-collapse:collapse;font-size:13px;width:100%;background:#fff}
+  table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+  table.data thead th{background:#f1f5f9;font-weight:700}
+  table.data tbody th{background:#f8fafc;font-weight:600}
+  .scroll{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .result{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;display:none;white-space:pre-line}
+  .result.show{display:block}
+  .result.ok{background:var(--ok-soft);color:#065f46;border:1px solid #6ee7b7}
+  .result.bad{background:var(--bad-soft);color:#991b1b;border:1px solid #fca5a5}
+  .stmt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;
+        font-size:14px;cursor:pointer;transition:.15s}
+  .stmt:hover{background:#f1f5f9}
+  .stmt input{margin-top:5px;flex:0 0 auto}
+  .stmt.correct{background:var(--ok-soft)}
+  .stmt.wrong{background:var(--bad-soft)}
+  /* 设计说明卡：逐条判断“正确 / 错误” */
+  .tf-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .tf-item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+        padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}
+  .tf-text{flex:1 1 380px;font-size:14px;line-height:1.6}
+  .tf-choices{display:flex;gap:8px;flex:0 0 auto}
+  .tf-opt{display:flex;gap:6px;align-items:center;font-size:13.5px;padding:5px 12px;
+        border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;white-space:nowrap;
+        transition:.15s}
+  .tf-opt:hover{border-color:#93c5fd;background:#eff6ff}
+  .tf-opt input{margin:0;accent-color:var(--brand)}
+  .tf-opt.on{border-color:var(--brand);background:var(--brand-soft);color:#1d4ed8;font-weight:700}
+  .options{display:flex;flex-direction:column;gap:4px;margin:12px 0}
+  .opt{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 10px;
+       border-radius:8px;cursor:pointer}
+  .opt:hover{background:#f1f5f9}
+  .scenario{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+            padding:10px 12px;border-bottom:1px dashed var(--line)}
+  .scenario .sc-text{flex:1 1 420px;font-size:14px}
+  .scenario select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;
+                   font-size:13.5px;background:#fff;font-family:inherit}
+  .summary{font-size:13.5px}
+  .summary b{color:#1d4ed8}
+  .summary ul{margin:6px 0 0;padding-left:20px}
+  .summary li{margin:2px 0}
+
+  .fill-grid{display:grid;gap:8px;margin:10px 0;justify-content:start}
+  .fill-cell{position:relative}
+  .fill-cell select{width:100%;height:100%;min-width:60px;min-height:48px;
+        border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;text-align:center;
+        font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;appearance:none;
+        padding:0 4px}
+  .fill-cell select:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .fill-cell .unit-tag{position:absolute;top:-7px;left:6px;font-size:10px;color:#94a3b8;
+        background:#fbfdff;padding:0 4px;line-height:1}
+  .fill-row-label{display:flex;align-items:center;justify-content:flex-end;
+        font-size:13px;color:var(--muted);padding-right:6px;white-space:nowrap}
+  .random-note{font-size:12.5px;color:#64748b;background:#f1f5f9;border-radius:8px;
+        padding:6px 10px;margin:6px 0}
+  .param-hint{font-size:13px;color:#b45309;background:#fffbeb;border:1px dashed #fcd34d;
+        border-radius:10px;padding:14px 16px;text-align:center;margin:10px 0}
+
+  /* 分步随机：每一步独立生成、独立填写 */
+  .step-block{border:1px solid var(--line);border-radius:12px;background:#fff;
+        padding:12px 14px;margin:12px 0}
+  .step-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+        margin-bottom:8px}
+  .step-title{font-size:14px;font-weight:700;color:#1e3a8a}
+  .step-title .idx{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;
+        background:var(--brand-soft);color:#1d4ed8;border-radius:6px;margin-right:6px;font-size:12px}
+  .step-body{min-width:0}
+  .step-body .sub{margin-top:6px}
+  .mini-btn{cursor:pointer;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;
+        border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:600;font-family:inherit;transition:.15s;white-space:nowrap}
+  .mini-btn:hover{background:#dbeafe;border-color:#60a5fa}
+  .mini-btn.regenerated{border-color:#6ee7b7;background:#ecfdf5;color:#047857}
+  .fixed-cell{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;
+        border:1.5px solid #cbd5e1;border-radius:8px;background:#f8fafc;
+        font-size:14px;font-weight:700;color:#334155}
+  .title-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 8px}
+  .title-row h3{margin:0}
+  .title-row .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .empty-tip{font-size:12.5px;color:#94a3b8;background:#f8fafc;border:1px dashed #e2e8f0;
+        border-radius:8px;padding:10px 12px;text-align:center}
+
+  /* 裂区设计前置任务：主区/裂区因素判断 */
+  .gate-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:14px 0 4px}
+  .gate-form label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+  .gate-form select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;
+        font-size:14px;width:170px;background:#fff;color:var(--ink);font-family:inherit}
+  .gate-feedback{font-size:13.5px;margin-top:12px;min-height:20px;font-weight:600;line-height:1.6}
+  .locked{display:none}
+
+  /* 整块空地网格 */
+  .plot-grid{display:grid;gap:4px;margin:12px 0;padding:12px;background:#fbfdff;
+        border:1px solid var(--line);border-radius:12px;justify-content:start;overflow-x:auto}
+  .plot-cell{min-width:64px;min-height:52px;display:flex;align-items:center;justify-content:center;
+        border:1px dashed #cbd5e1;border-radius:6px;background:#fff;padding:2px;position:relative}
+  .plot-cell select{width:100%;height:100%;border:0;background:transparent;text-align:center;
+        font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;appearance:none;color:var(--ink)}
+  .plot-cell select:focus{outline:2px solid var(--brand);outline-offset:1px;border-radius:4px}
+
+  .submit-bar{background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;
+        padding:18px 20px;margin-bottom:16px}
+  .submit-bar h2{margin:0 0 10px;font-size:17px;color:#1e3a8a}
+  .submit-bar .fields{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px}
+  .submit-bar label{display:flex;flex-direction:column;font-size:13px;color:#475569;gap:4px}
+  .submit-bar input{padding:8px 12px;border:1px solid #bfdbfe;border-radius:8px;
+        font-size:14px;min-width:180px;font-family:inherit;background:#fff}
+  .submit-bar .status{font-size:14px;margin-top:10px;font-weight:700}
+
+  .teacher-box{background:#fff7ed;border:2px solid #fdba74;border-radius:14px;
+        padding:18px 20px;margin-bottom:16px}
+  .teacher-box h2{margin:0 0 10px;font-size:17px;color:#9a3412}
+  .teacher-box input{padding:8px 12px;border:1px solid #fdba74;border-radius:8px;
+        font-size:14px;font-family:inherit}
+  .score-table{margin-top:12px;font-size:13px}
+  .file-list{margin-top:10px;font-size:13px;color:#475569}
+  .file-list .file-item{padding:4px 0;border-bottom:1px dashed #e5e7eb}
+
+  .detail-toggle{cursor:pointer;color:#2563eb;font-weight:600;font-size:12.5px;
+        text-decoration:underline;white-space:nowrap}
+  .detail-row td{background:#f8fafc;text-align:left;padding:12px 16px}
+  .detail-block{margin-bottom:14px}
+  .detail-block h4{margin:0 0 6px;font-size:13.5px;color:#1e3a8a}
+  .detail-block .sub{font-size:12.5px;color:#64748b;margin-bottom:4px}
+  .detail-rowgrid{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;align-items:center}
+  .detail-cell{font-size:11.5px;padding:2px 6px;border-radius:4px;background:#fff;border:1px solid #e5e7eb}
+  .detail-chip{font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;
+        display:block;margin-bottom:3px}
+  .detail-chip.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+  .detail-chip.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+
+  /* 肥力梯度示意 */
+  .fert-box{margin:14px 0 6px;padding:12px 14px;background:#fffbeb;
+        border:1px solid #fcd34d;border-radius:12px}
+  .fert-title{font-size:13.5px;font-weight:700;color:#92400e;margin-bottom:8px}
+  .fert-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .fert-bar{flex:1 1 260px;min-width:180px;height:20px;border-radius:10px;
+        border:1px solid #d97706;
+        background:linear-gradient(90deg,#166534 0%,#22c55e 25%,#facc15 55%,#f97316 80%,#b91c1c 100%)}
+  .fert-side{font-size:12.5px;color:#92400e;font-weight:600;white-space:nowrap}
+  .fert-dir{display:flex;justify-content:space-between;font-size:12px;color:#a16207;
+        margin-top:4px;padding:0 46px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>常用试验设计练习坊</h1>
+  <p>生物统计与试验设计 · 实验课</p>
+  <nav id="tabs">
+    <button class="active" data-tab="crd">1 · 完全随机设计</button>
+    <button data-tab="rcbd">2 · 随机区组设计</button>
+    <button data-tab="ls">3 · 拉丁方试验设计</button>
+    <button data-tab="sp">4 · 裂区试验设计</button>
+    <button data-tab="err">5 · 找错纠错</button>
+    <button data-tab="sc">6 · 情境选设计</button>
+    <button data-tab="submit">✉ 提交</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 1 CRD ============ -->
+<section class="panel active" id="panel-crd">
+  <div class="card">
+    <h2>关卡 1 · 完全随机设计（CRD）</h2>
+    <span class="tag">只随机化一次</span><span class="tag">重复数可不等</span><span class="tag">环境均匀时首选</span>
+    <div class="task">
+      <b>任务卡：</b>在同一个温室台架上比较 6 个水稻品种（A–F），每个品种 4 盆，共 24 盆。
+      台架各位置的光照和温度基本一致。请把 24 个试验单元随机分配给 6 个品种，并<b>亲手填写</b>台架布局图。
+    </div>
+    <div class="random-note">
+      <b>随机数参考：</b>点击“生成随机数参考”后，表格会给出 24 个试验单元的随机数。
+      请按随机数从小到大排序，再把 6 个品种各 4 次依次填入布局图——这是完全随机设计唯一的一次随机化。
+      评分会检查：是否生成随机数、是否按随机数排序填入。
+    </div>
+    <div class="controls">
+      <label>品种数<input id="crd-t" type="number" placeholder="请填品种数" min="2" max="8"></label>
+      <label>每品种盆数<input id="crd-r" type="number" placeholder="请填盆数" min="2" max="8"></label>
+      <button class="ghost" id="crd-rand">生成随机数参考</button>
+      <button class="ghost" id="crd-clear">清空布局</button>
+    </div>
+    <div id="crd-rand-out"></div>
+    <h3>台架布局图（请选择每个试验单元的品种）</h3>
+    <div id="crd-grid"></div>
+  </div>
+
+  <div class="card summary">
+    <h3>设计要点小结</h3>
+    <b>原则：</b>重复 + 随机化（所有试验单元一次性随机分配，无区组、无分层）。
+    <ul>
+      <li><b>优点：</b>设计简单、重复数灵活（可不等）、误差自由度大、统计分析简单。</li>
+      <li><b>缺点：</b>不能控制环境梯度，试验单元异质性大时误差偏大，只适合环境较均匀的情形。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="crd-quiz"></div>
+</section>
+
+<!-- ============ 2 RCBD ============ -->
+<section class="panel" id="panel-rcbd">
+  <div class="card">
+    <h2>关卡 2 · 随机区组设计（RCBD）</h2>
+    <span class="tag">局部控制</span><span class="tag">区组内随机</span><span class="tag">区组必须完整</span>
+    <div class="task">
+      <b>任务卡：</b>试验地存在<b>从左到右、肥力由高到低</b>的单向肥力梯度，比较 5 个玉米品种（A–E），设置4次重复。
+      下面是一整块试验地，<b>没有预先划好区组</b>。
+      请你根据肥力梯度方向，划分区组并安排种植 5 个品种。
+    </div>
+    <div class="random-note">
+      <b>随机数参考：</b>下方<b>每个区组各有一个独立按钮</b>，点击一次只生成该区组的一套随机数，可以逐组生成、逐组重新生成。
+      系统不告诉你哪个品种该填哪一格，你需要自己按随机数从小到大排序，判断填入顺序。评分会检查：区组划分方向、每个区组是否完整、是否按随机数排序填入。
+    </div>
+    <div class="controls">
+      <label>品种数<input id="rcbd-t" type="number" placeholder="请填品种数" min="2" max="8"></label>
+      <label>区组数<input id="rcbd-b" type="number" placeholder="请填区组数" min="2" max="8"></label>
+      <label>区组划分方式
+        <select id="rcbd-dir" style="width:130px">
+          <option value="row">按行划分（每行一个区组）</option>
+          <option value="col">按列划分（每列一个区组）</option>
+        </select>
+      </label>
+      <button class="ghost" id="rcbd-clear">清空布局与随机数</button>
+    </div>
+
+    <!-- 肥力梯度示意 -->
+    <div class="fert-box">
+      <div class="fert-title">肥力梯度方向：从左到右，肥力由高到低</div>
+      <div class="fert-row">
+        <span class="fert-side">高肥力</span>
+        <div class="fert-bar"></div>
+        <span class="fert-side">低肥力</span>
+      </div>
+      <div class="fert-dir">
+        <span>← 左（高肥力）</span>
+        <span>右（低肥力）→</span>
+      </div>
+    </div>
+
+    <div id="rcbd-rand-out"></div>
+    <h3>试验地布局图（行 = 南北方向，列 = 东西方向；请自行把相邻行或列划为一个区组，再填品种）</h3>
+    <div id="rcbd-grid"></div>
+    <p class="hint">提示：肥力梯度从左到右，区组应垂直于梯度方向，即“每一列”为一个区组。若选择按行划分，则与局部控制原则不符。</p>
+  </div>
+
+  <div class="card summary">
+    <h3>设计要点小结</h3>
+    <b>原则：</b>重复 + 随机化 + 局部控制（先按环境梯度划分区组，再在区组内随机）。
+    <ul>
+      <li><b>优点：</b>可消除一个方向的环境差异，区组内条件一致，精度高于完全随机设计。</li>
+      <li><b>缺点：</b>每个区组必须包含全部处理（区组要完整），处理数多时区组过大、局部控制效果下降；缺区需特殊处理。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="rcbd-quiz"></div>
+</section>
+
+<!-- ============ 3 LS ============ -->
+<section class="panel" id="panel-ls">
+  <div class="card">
+    <h2>关卡 3 · 拉丁方试验设计（LS）</h2>
+    <span class="tag">行、列双向控制</span><span class="tag">行数 = 列数 = 处理数</span>
+    <div class="task">
+      <b>任务卡：</b>比较 4 个大豆品种（品种1–品种4），试验地东西向和南北向都存在环境差异。
+      下方已直接给出标准拉丁方，请依次完成：①随机化行顺序并重排 → ②随机化列顺序并重排 → ③随机指定品种编号并替换，
+      <b>每一步都要亲手填写</b>，最后得到 4×4 布局图。
+    </div>
+    <div class="random-note">
+      <b>随机数参考：</b>行随机、列随机、品种随机三组顺序<b>各自独立生成</b>，各步骤标题右侧都有对应按钮，点击只生成该组顺序，可单独重新生成。
+      标准方已直接给出，请按随机顺序填写行、列的中间结果，最后把品种替换结果填入布局图。
+    </div>
+    <div class="controls">
+      <label>阶数 n（=品种数）<input id="ls-n" type="number" placeholder="请填阶数" min="3" max="6"></label>
+      <button class="ghost" id="ls-clear">清空全部</button>
+    </div>
+    <div id="ls-rand-out"></div>
+    <h3>品种替换后的最终布局图（行、列均需满足每处理一次）</h3>
+    <div id="ls-grid"></div>
+  </div>
+
+  <div class="card summary">
+    <h3>设计要点小结</h3>
+    <b>原则：</b>重复 + 随机化 + 双向局部控制（行、列两个方向各成一个“区组”）。
+    <ul>
+      <li><b>优点：</b>可同时控制两个方向的环境变异，精度高。</li>
+      <li><b>缺点：</b>行数、列数、处理数必须相等，处理数受限制；误差自由度小、检验不够灵敏；对缺区非常敏感。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="ls-quiz"></div>
+</section>
+
+<!-- ============ 4 SP ============ -->
+<section class="panel" id="panel-sp">
+  <!-- 前置任务：判断主区 / 裂区因素，答对后解锁后续内容 -->
+  <div class="card" id="sp-gate">
+    <h2>前置任务 · 先判断主区与副区（裂区）</h2>
+    <div class="task">
+      <b>情景：</b>某项灌溉与品种的小麦试验中，有两个因素：<b>灌溉方式</b>（I1 滴灌、I2 沟灌、I3 喷灌，需要大面积作业、不便频繁更换）
+      和<b>小麦品种</b>（V1–V4，可在一个小区内灵活更换）。<br>
+      请判断：哪个因素应安排在<b>主区</b>、哪个因素应安排在<b>副区（裂区）</b>？判断正确后才能进入下一步。
+    </div>
+    <div class="gate-form">
+      <label>主区因素
+        <select id="sp-gate-main">
+          <option value="">请选择…</option>
+          <option value="irrigation">灌溉方式</option>
+          <option value="variety">小麦品种</option>
+        </select>
+      </label>
+      <label>副区（裂区）因素
+        <select id="sp-gate-sub">
+          <option value="">请选择…</option>
+          <option value="irrigation">灌溉方式</option>
+          <option value="variety">小麦品种</option>
+        </select>
+      </label>
+      <button class="primary" id="sp-gate-check">确认判断，进入下一步</button>
+    </div>
+    <div class="gate-feedback" id="sp-gate-feedback"></div>
+  </div>
+
+  <div id="sp-locked" class="locked">
+  <div class="card">
+    <h2>关卡 4 · 裂区试验设计（Split-plot）</h2>
+    <span class="tag">两级随机</span><span class="tag">主区 + 裂区</span><span class="tag">限制随机化</span>
+    <div class="task">
+      <b>任务卡：</b>主区因素为灌溉方式（3 水平：I1 滴灌、I2 沟灌、I3 喷灌，需大面积作业、不便频繁更换），
+      裂区因素为小麦品种（4 个：V1–V4），设 3 个区组。
+      下面是一整块 3 行 × 12 列的试验地，<b>没有预先划好主区和裂区</b>。
+      请你完成试验地的布局图。
+    </div>
+    <div class="random-note">
+      <b>随机数参考：</b>两级随机数<b>逐组独立生成</b>：先点击每个区组的按钮生成该区组主区随机数，
+      再点击每个主区内的按钮单独生成该主区的裂区随机数；每组都可以单独重新生成。
+      系统不告诉你主区处理编号，也不告诉你裂区品种编号与位置的对应关系。
+      你需要自己按随机数从小到大排序，确定每个主区、每个裂区该填哪个处理。
+    </div>
+    <div class="controls">
+      <label>主区水平数<input id="sp-m" type="number" placeholder="请填主区水平数（3）" min="2" max="4"></label>
+      <label>裂区水平数<input id="sp-s" type="number" placeholder="请填裂区水平数（4）" min="2" max="6"></label>
+      <label>区组数<input id="sp-b" type="number" placeholder="请填区组数" min="2" max="6"></label>
+      <label>区组划分方式
+        <select id="sp-dir" style="width:130px">
+          <option value="row">按行划分（每行一个区组）</option>
+          <option value="col">按列划分（每列一个区组）</option>
+        </select>
+      </label>
+      <button class="ghost" id="sp-clear">清空布局与随机数</button>
+    </div>
+    <div id="sp-rand-out"></div>
+    <h3>试验地布局图（每行或每列为一个区组；区组内请把相邻小区划成主区，再填主区处理和裂区品种）</h3>
+    <div id="sp-grid"></div>
+    <p class="hint">提示：主区必须由同一区组内相邻的若干小区组成（通常是一整行或一整列连续段），不能跨区组，也不能跳格。</p>
+  </div>
+
+  <div class="card summary">
+    <h3>设计要点小结</h3>
+    <b>原则：</b>重复 + 两级随机化 + 限制随机化（主区随机一次，裂区在主区内再随机）。
+    <ul>
+      <li><b>优点：</b>适合因素有主次之分、或某因素操作不便/需要大面积的情形；裂区精度高于主区。</li>
+      <li><b>缺点：</b>主区精度较低，两个因素误差项不同、结构更复杂；布局和结果解释都比前三种设计复杂。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="sp-quiz"></div>
+  </div><!-- /sp-locked -->
+</section>
+
+<!-- ============ 5 找错纠错 ============ -->
+<section class="panel" id="panel-err">
+  <div class="card">
+    <h2>关卡 5 · 找错纠错</h2>
+    <p class="hint">下面是 8 份农作物试验布局方案，每份至少有一处设计错误，其中 3 份含多处错误。请判断主要问题并选择。</p>
+  </div>
+  <div id="error-list"></div>
+</section>
+
+<!-- ============ 6 情境选设计 ============ -->
+<section class="panel" id="panel-sc">
+  <div class="card">
+    <h2>关卡 6 · 情境选设计</h2>
+    <p class="hint">为下面每个农作物试验情境选择最合适的试验设计方法。</p>
+    <div id="scenario-list"></div>
+  </div>
+</section>
+
+<!-- ============ 提交 ============ -->
+<section class="panel" id="panel-submit">
+  <div class="submit-bar">
+    <h2>✉ 完成全部练习后在此提交</h2>
+    <p class="hint">请确认已填完前 4 个设计关卡的布局图、每张设计说明卡中每条说法的“正确 / 错误”判断，并完成找错纠错与情境选设计，再填写姓名与学号提交。
+      提交后将下载一个答案文件（JSON），请把这个文件发给老师，由老师评分。</p>
+    <div class="fields">
+      <label>姓名<input id="stu-name" placeholder="请填写真实姓名"></label>
+      <label>学号<input id="stu-id" placeholder="请填写学号"></label>
+      <label>班级（可选）<input id="stu-class" placeholder="如：种子2501"></label>
+    </div>
+    <button class="primary" id="submit-btn">提交并下载答案文件</button>
+    <div class="status" id="submit-status"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ==================== 通用工具 ==================== */
+const $ = s => document.querySelector(s);
+const LETTERS = 'ABCDEFGH';
+const T = i => LETTERS[i] !== undefined ? LETTERS[i] : ('T' + (i + 1));
+/* 拉丁方设计专用的品种命名：品种1、品种2、品种3、品种4… */
+const LSV = i => '品种' + (i + 1);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, (v | 0) || a));
+/* 读取必填整数输入框：空/非法返回 null；合法时夹紧到区间并写回、清除标红 */
+function readRequiredInt(inputSel, min, max){
+  const el = $(inputSel);
+  const raw = el.value.trim();
+  if (raw === '' || isNaN(Number(raw))) return null;
+  const v = clamp(Number(raw), min, max);
+  el.value = v;
+  el.style.borderColor = '';
+  return v;
+}
+/* 学生主动操作时若参数缺失：标红空框并提示 */
+function markMissing(sels){
+  sels.forEach(s => {
+    const el = $(s);
+    if (el && el.value.trim() === '') el.style.borderColor = '#dc2626';
+  });
+  alert('请先根据任务卡填写上方参数（品种数 / 盆数 / 区组数 / 阶数等），再生成随机数。');
+}
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+/* 判断一个序号数组是否为“完全正序”（0,1,2,…,n-1） */
+function isNaturalOrder(arr){
+  for (let i = 0; i < arr.length; i++) if (arr[i] !== i) return false;
+  return true;
+}
+/* 判断是否为“完全正序或完全逆序”（1,2,3… 或 …3,2,1，内部按 0 基下标表示）。
+   注意：n=2 时全部排列只有正序和逆序，若两者都排除将无解，此时只排除正序。 */
+function isTrivialOrder(arr){
+  if (isNaturalOrder(arr)) return true;
+  if (arr.length <= 2) return false;
+  const last = arr.length - 1;
+  for (let i = 0; i < arr.length; i++) if (arr[i] !== last - i) return false;
+  return true;
+}
+/* 洗牌，但排除“完全正序”和“完全逆序” */
+function shuffleNotNatural(a){
+  let x;
+  do { x = shuffle(a); } while (a.length >= 2 && isTrivialOrder(x));
+  return x;
+}
+/* 生成 n 个随机数及其升序序号，排除“完全正序”和“完全逆序” */
+function randomRndsNotNatural(n){
+  let rnd, order;
+  do {
+    rnd = Array.from({ length: n }, () => Math.random());
+    order = rnd.map((v, i) => i).sort((x, y) => rnd[x] - rnd[y]);
+  } while (n >= 2 && isTrivialOrder(order));
+  return { rnd, order };
+}
+function mk(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d;}
+
+
+/* ==================== 标签切换 ==================== */
+document.querySelectorAll('#tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ==================== 1. 完全随机设计 ==================== */
+let crdState = { t: null, r: null, ready: false, sel: [], randTable: null, usedRandom: false };
+
+function crdReadParams(){ return { t: readRequiredInt('#crd-t', 2, 8), r: readRequiredInt('#crd-r', 2, 8) }; }
+
+function crdRenderGrid() {
+  const { t, r, sel } = crdState;
+  const N = t * r;
+  const wrap = $('#crd-grid');
+  wrap.innerHTML = '';
+  const cols = Math.min(r, 8);
+  const grid = mk('div', 'fill-grid');
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(64px, 1fr))`;
+  for (let i = 0; i < N; i++) {
+    const cell = mk('div', 'fill-cell');
+    cell.appendChild(mk('div', 'unit-tag', '单元' + (i + 1)));
+    const selEl = document.createElement('select');
+    const o0 = document.createElement('option');
+    o0.value = ''; o0.textContent = '—';
+    selEl.appendChild(o0);
+    for (let k = 0; k < t; k++) {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = T(k);
+      selEl.appendChild(o);
+    }
+    selEl.value = sel[i] == null ? '' : String(sel[i]);
+    selEl.addEventListener('change', () => {
+      crdState.sel[i] = selEl.value === '' ? null : +selEl.value;
+    });
+    cell.appendChild(selEl);
+    grid.appendChild(cell);
+  }
+  wrap.appendChild(grid);
+}
+
+function crdResetGrid() {
+  const { t, r } = crdReadParams();
+  $('#crd-rand-out').innerHTML = '';
+  if (t === null || r === null) {
+    crdState = { t, r, ready: false, sel: [], randTable: null, usedRandom: false };
+    $('#crd-grid').innerHTML = '<div class="param-hint">请先根据任务卡填写“品种数”和“每品种盆数”，填好后将自动生成台架布局图。</div>';
+    return;
+  }
+  crdState = { t, r, ready: true, sel: new Array(t * r).fill(null), randTable: null, usedRandom: false };
+  crdRenderGrid();
+}
+
+$('#crd-rand').addEventListener('click', () => {
+  const { t, r } = crdReadParams();
+  if (t === null || r === null) { markMissing(['#crd-t', '#crd-r']); return; }
+  if (!crdState.ready || t !== crdState.t || r !== crdState.r) crdResetGrid();
+  const N = t * r;
+  let arr, sorted;
+  do {
+    arr = Array.from({ length: N }, (_, i) => ({ id: i + 1, rnd: Math.random() }));
+    sorted = arr.slice().sort((a, b) => a.rnd - b.rnd);
+  } while (N >= 2 && isTrivialOrder(sorted.map(u => u.id - 1)));
+  crdState.randTable = sorted.map(u => u.id);
+  crdState.usedRandom = true;
+  const out = $('#crd-rand-out');
+  out.innerHTML = '';
+  out.appendChild(mk('h3', null, '随机数参考（按随机数从小到大排序即为填表顺序）'));
+  const table = mk('table', 'data');
+  const hr = table.createTHead().insertRow();
+  ['填表顺序', '试验单元', '随机数'].forEach(h => hr.appendChild(mk('th', null, h)));
+  const tb = table.createTBody();
+  sorted.forEach((u, k) => {
+    const tr = tb.insertRow();
+    tr.appendChild(mk('td', null, k + 1));
+    tr.appendChild(mk('td', null, '单元 ' + u.id));
+    tr.appendChild(mk('td', null, u.rnd.toFixed(4)));
+  });
+  const sc = mk('div', 'scroll');
+  sc.appendChild(table);
+  out.appendChild(sc);
+  out.appendChild(mk('p', 'hint',
+    `提示：把 ${t} 个品种各 ${r} 次按填表顺序依次对应到排序后的试验单元，再填入布局图。`));
+});
+
+$('#crd-clear').addEventListener('click', crdResetGrid);
+$('#crd-t').addEventListener('change', crdResetGrid);
+$('#crd-r').addEventListener('change', crdResetGrid);
+
+/* ==================== 2. 随机区组设计（整块空地自行划区） ==================== */
+/* 肥力梯度从左到右由高到低，区组应垂直于梯度 => 按列划分 */
+let rcbdState = { t: null, b: null, dir: 'col', ready: false, sel: [], randTable: null, usedRandom: false };
+
+function rcbdReadParams(){ return { t: readRequiredInt('#rcbd-t', 2, 8), b: readRequiredInt('#rcbd-b', 2, 8), dir: $('#rcbd-dir').value }; }
+
+function rcbdCellsCount() {
+  return rcbdState.dir === 'row'
+    ? { rows: rcbdState.b, cols: rcbdState.t }
+    : { rows: rcbdState.t, cols: rcbdState.b };
+}
+
+function rcbdRenderGrid() {
+  const { t, dir, sel } = rcbdState;
+  const { rows, cols } = rcbdCellsCount();
+  const wrap = $('#rcbd-grid');
+  wrap.innerHTML = '';
+  const grid = mk('div', 'plot-grid');
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(64px, 1fr))`;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const idx = r * cols + c;
+      const cell = mk('div', 'plot-cell');
+      if (dir === 'col') {
+        const intensity = 0.08 + 0.14 * (cols - 1 - c) / Math.max(1, cols - 1);
+        cell.style.background = `rgba(180, 83, 9, ${intensity.toFixed(2)})`;
+      }
+      const selEl = document.createElement('select');
+      const o0 = document.createElement('option');
+      o0.value = ''; o0.textContent = '—';
+      selEl.appendChild(o0);
+      for (let k = 0; k < t; k++) {
+        const o = document.createElement('option');
+        o.value = k; o.textContent = T(k);
+        selEl.appendChild(o);
+      }
+      selEl.value = sel[idx] == null ? '' : String(sel[idx]);
+      selEl.addEventListener('change', () => {
+        rcbdState.sel[idx] = selEl.value === '' ? null : +selEl.value;
+      });
+      cell.appendChild(selEl);
+      grid.appendChild(cell);
+    }
+  }
+  wrap.appendChild(grid);
+}
+
+function rcbdSyncUsed(){
+  rcbdState.usedRandom = rcbdState.ready && rcbdState.b > 0 &&
+    rcbdState.randTable.filter(Boolean).length === rcbdState.b;
+}
+
+/* 每个区组独立生成：面板与按钮逐区组渲染 */
+function rcbdRenderRandomPanels() {
+  const out = $('#rcbd-rand-out');
+  out.innerHTML = '';
+  if (!rcbdState.ready) {
+    out.appendChild(mk('div', 'param-hint', '请先根据任务卡填写“品种数”和“区组数”，填好后即可逐组生成随机数。'));
+    return;
+  }
+  const { b, t } = rcbdState;
+  out.appendChild(mk('h3', null, '区组内随机数参考（每个区组独立生成）'));
+  out.appendChild(mk('p', 'hint',
+    `下面每个区组各有一个独立按钮，点击一次只生成该区组的 ${t} 个随机数；可逐组生成，也可随时重新生成某组。` +
+    '请自己按随机数从小到大排序，决定第 1…' + t + ' 个品种分别填到哪些小区。'));
+  for (let i = 0; i < b; i++) {
+    const block = mk('div', 'step-block');
+    const head = mk('div', 'step-head');
+    const title = mk('span', 'step-title');
+    title.appendChild(mk('span', 'idx', String(i + 1)));
+    title.appendChild(document.createTextNode('区组 ' + (i + 1)));
+    head.appendChild(title);
+    const btn = mk('button', 'mini-btn', rcbdState.randTable[i] ? '重新生成本区组随机数' : '生成本区组随机数');
+    if (rcbdState.randTable[i]) btn.classList.add('regenerated');
+    btn.addEventListener('click', () => rcbdGenBlock(i));
+    head.appendChild(btn);
+    block.appendChild(head);
+    const body = mk('div', 'step-body');
+    block.appendChild(body);
+    out.appendChild(block);
+    rcbdRenderBlockTable(i, body);
+  }
+}
+
+function rcbdRenderBlockTable(i, body) {
+  body.innerHTML = '';
+  const data = rcbdState.randTable[i];
+  const t = rcbdState.t;
+  if (!data) {
+    body.appendChild(mk('div', 'empty-tip', '尚未生成随机数 · 点击上方按钮单独生成本区组的随机数'));
+    return;
+  }
+  const table = mk('table', 'data');
+  const hr = table.createTHead().insertRow();
+  hr.appendChild(mk('th', null, ''));
+  for (let j = 0; j < t; j++) hr.appendChild(mk('th', null, '小区 ' + (j + 1)));
+  const tb = table.createTBody();
+  const tr = tb.insertRow();
+  tr.appendChild(mk('td', null, '随机数'));
+  data.rnd.forEach(v => tr.appendChild(mk('td', null, v.toFixed(4))));
+  body.appendChild(table);
+}
+
+function rcbdGenBlock(i) {
+  const { t, b, dir } = rcbdReadParams();
+  if (t === null || b === null) { markMissing(['#rcbd-t', '#rcbd-b']); return; }
+  if (!rcbdState.ready || t !== rcbdState.t || b !== rcbdState.b || dir !== rcbdState.dir) {
+    rcbdResetGrid();
+    if (!rcbdState.ready) return;
+  }
+  rcbdState.randTable[i] = randomRndsNotNatural(t);
+  rcbdSyncUsed();
+  const blocks = $('#rcbd-rand-out').querySelectorAll('.step-block');
+  if (blocks[i]) {
+    rcbdRenderBlockTable(i, blocks[i].querySelector('.step-body'));
+    const btn = blocks[i].querySelector('.mini-btn');
+    if (btn) { btn.textContent = '重新生成本区组随机数'; btn.classList.add('regenerated'); }
+  }
+}
+
+function rcbdResetGrid() {
+  const { t, b, dir } = rcbdReadParams();
+  if (t === null || b === null) {
+    rcbdState = { t, b, dir, ready: false, sel: [], randTable: [], usedRandom: false };
+    $('#rcbd-grid').innerHTML = '<div class="param-hint">请先根据任务卡填写“品种数”和“区组数”，填好后将自动生成试验地布局图。</div>';
+    rcbdRenderRandomPanels();
+    return;
+  }
+  const { rows, cols } = dir === 'row' ? { rows: b, cols: t } : { rows: t, cols: b };
+  rcbdState = { t, b, dir, ready: true, sel: new Array(rows * cols).fill(null),
+                randTable: new Array(b).fill(null), usedRandom: false };
+  rcbdRenderGrid();
+  rcbdRenderRandomPanels();
+}
+
+$('#rcbd-clear').addEventListener('click', rcbdResetGrid);
+$('#rcbd-t').addEventListener('change', rcbdResetGrid);
+$('#rcbd-b').addEventListener('change', rcbdResetGrid);
+$('#rcbd-dir').addEventListener('change', rcbdResetGrid);
+
+/* ==================== 3. 拉丁方设计 ==================== */
+let lsState = {
+  n: null, ready: false,
+  baseSel: [], rowStage: [], colStage: [], sel: [],
+  rowPerm: null, colPerm: null, varPerm: null, usedRandom: false
+};
+
+function lsReadParams(){ return { n: readRequiredInt('#ls-n', 3, 6) }; }
+
+function emptyMat(n){ return Array.from({ length: n }, () => Array(n).fill(null)); }
+
+/* 通用：渲染可填写的 n×n 矩阵（标准方 / 行随机方 / 列随机方 / 最终布局共用） */
+function lsRenderMatrix(container, mat, n, labelOf, onChange) {
+  container.innerHTML = '';
+  const grid = mk('div', 'fill-grid');
+  grid.style.gridTemplateColumns = `70px repeat(${n}, minmax(58px, 1fr))`;
+  grid.appendChild(mk('div', 'fill-row-label', ''));
+  for (let j = 0; j < n; j++) {
+    const h = mk('div', 'fill-row-label', '列 ' + (j + 1));
+    h.style.justifyContent = 'center';
+    grid.appendChild(h);
+  }
+  for (let i = 0; i < n; i++) {
+    grid.appendChild(mk('div', 'fill-row-label', '行 ' + (i + 1)));
+    for (let j = 0; j < n; j++) {
+      const cell = mk('div', 'fill-cell');
+      const selEl = document.createElement('select');
+      const o0 = document.createElement('option');
+      o0.value = ''; o0.textContent = '—';
+      selEl.appendChild(o0);
+      for (let k = 0; k < n; k++) {
+        const o = document.createElement('option');
+        o.value = k; o.textContent = labelOf(k);
+        selEl.appendChild(o);
+      }
+      const v = mat[i] ? mat[i][j] : null;
+      selEl.value = v == null ? '' : String(v);
+      selEl.addEventListener('change', () => {
+        onChange(i, j, selEl.value === '' ? null : +selEl.value);
+      });
+      cell.appendChild(selEl);
+      grid.appendChild(cell);
+    }
+  }
+  container.appendChild(grid);
+}
+
+/* 标准拉丁方：系统直接给出，只读展示 */
+function lsRenderStandardMat(container, mat, n, labelOf) {
+  container.innerHTML = '';
+  const grid = mk('div', 'fill-grid');
+  grid.style.gridTemplateColumns = `70px repeat(${n}, minmax(58px, 1fr))`;
+  grid.appendChild(mk('div', 'fill-row-label', ''));
+  for (let j = 0; j < n; j++) {
+    const h = mk('div', 'fill-row-label', '列 ' + (j + 1));
+    h.style.justifyContent = 'center';
+    grid.appendChild(h);
+  }
+  for (let i = 0; i < n; i++) {
+    grid.appendChild(mk('div', 'fill-row-label', '行 ' + (i + 1)));
+    for (let j = 0; j < n; j++) {
+      const cell = mk('div', 'fill-cell');
+      cell.appendChild(mk('div', 'fixed-cell', labelOf(mat[i][j])));
+      grid.appendChild(cell);
+    }
+  }
+  container.appendChild(grid);
+}
+
+/* 第④步最终布局：仍用 flat 数组 sel，兼容原有评分与提交记录 */
+function lsRenderGrid() {
+  const { n } = lsState;
+  const wrap = $('#ls-grid');
+  if (!lsState.ready) {
+    wrap.innerHTML = '<div class="param-hint">请先根据任务卡填写“阶数 n（=品种数）”。</div>';
+    return;
+  }
+  const mat = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => lsState.sel[i * n + j]));
+  lsRenderMatrix(wrap, mat, n, LSV, (i, j, v) => { lsState.sel[i * n + j] = v; });
+}
+
+function lsSyncUsed(){
+  lsState.usedRandom = lsState.ready && !!lsState.rowPerm && !!lsState.colPerm && !!lsState.varPerm;
+}
+
+/* 三组随机顺序：各自独立生成，重新生成时只清空受影响的后续步骤 */
+function lsGenPerm(which) {
+  const { n } = lsReadParams();
+  if (n === null) { markMissing(['#ls-n']); return; }
+  if (!lsState.ready || n !== lsState.n) lsResetGrid();
+  if (!lsState.ready) return;
+  const perm = shuffleNotNatural([...Array(n).keys()]);
+  if (which === 'row') {
+    lsState.rowPerm = perm;
+    lsState.rowStage = emptyMat(n);
+    lsState.colStage = emptyMat(n);
+    lsState.sel = new Array(n * n).fill(null);
+  } else if (which === 'col') {
+    lsState.colPerm = perm;
+    lsState.colStage = emptyMat(n);
+    lsState.sel = new Array(n * n).fill(null);
+  } else {
+    lsState.varPerm = perm;
+    lsState.sel = new Array(n * n).fill(null);
+  }
+  lsSyncUsed();
+  lsRenderSteps();
+  lsRenderGrid();
+}
+
+function lsStepTable(stepNo, title, desc, ready, bodyRenderer, action) {
+  const block = mk('div', 'step-block');
+  const head = mk('div', 'step-head');
+  const t = mk('span', 'step-title');
+  t.appendChild(mk('span', 'idx', String(stepNo)));
+  t.appendChild(document.createTextNode(title));
+  head.appendChild(t);
+  if (action) {
+    const btn = mk('button', 'mini-btn' + (action.done ? ' regenerated' : ''), action.label);
+    btn.id = action.id;
+    btn.addEventListener('click', action.onClick);
+    head.appendChild(btn);
+  }
+  block.appendChild(head);
+  if (desc) block.appendChild(mk('p', 'hint', desc));
+  const body = mk('div', 'step-body');
+  block.appendChild(body);
+  bodyRenderer(body);
+  return block;
+}
+
+function lsRenderSteps() {
+  const out = $('#ls-rand-out');
+  out.innerHTML = '';
+  if (!lsState.ready) {
+    out.appendChild(mk('div', 'param-hint', '请先根据任务卡填写“阶数 n（=品种数）”，填好后即可逐步生成随机顺序并填写。'));
+    return;
+  }
+  const n = lsState.n;
+  const { baseSel, rowStage, colStage, rowPerm, colPerm, varPerm } = lsState;
+
+  out.appendChild(mk('h3', null, '标准方已给出 · 三组随机顺序各自独立生成、后三步亲手填写'));
+
+  out.appendChild(lsStepTable(1, '标准拉丁方',
+    '标准方第 i 行第 j 列为 (i+j) mod n，即从 ' + T(0) + ' 开始逐行循环移位；' +
+    '每行每列每个符号恰好出现一次。下方表格已直接给出，无需填写，后续行、列随机都以它为基础。', true, body => {
+      lsRenderStandardMat(body, baseSel, n, k => T(k));
+    }));
+
+  out.appendChild(lsStepTable(2, '行随机：按随机顺序重排行',
+    rowPerm ? '行顺序：' + rowPerm.map(i => '行' + (i+1)).join(' → ') +
+      '。请把标准方按该顺序重排（仍填符号 ' + T(0) + '…' + T(n-1) + '），即新第 1 行 = 原行' + (rowPerm[0]+1) + '。'
+      : '尚未生成行随机顺序，请点击本步骤标题右侧的“生成行随机顺序”按钮（该按钮只生成行顺序）。',
+    !!rowPerm, body => {
+      if (!rowPerm) { body.appendChild(mk('div','empty-tip','等待生成行随机顺序…')); return; }
+      lsRenderMatrix(body, rowStage, n, k => T(k), (i, j, v) => { lsState.rowStage[i][j] = v; });
+    }, { id: 'ls-row-rand', label: '生成行随机顺序', done: !!rowPerm, onClick: () => lsGenPerm('row') }));
+
+  out.appendChild(lsStepTable(3, '列随机：再按随机顺序重排列',
+    colPerm ? '列顺序：' + colPerm.map(j => '列' + (j+1)).join(' → ') +
+      '。请把第②步得到的方按该顺序重排列（仍填符号），即新第 1 列 = 上一步列' + (colPerm[0]+1) + '。'
+      : '尚未生成列随机顺序，请点击本步骤标题右侧的“生成列随机顺序”按钮（该按钮只生成列顺序）。',
+    !!colPerm, body => {
+      if (!colPerm) { body.appendChild(mk('div','empty-tip','等待生成列随机顺序…')); return; }
+      lsRenderMatrix(body, colStage, n, k => T(k), (i, j, v) => { lsState.colStage[i][j] = v; });
+    }, { id: 'ls-col-rand', label: '生成列随机顺序', done: !!colPerm, onClick: () => lsGenPerm('col') }));
+
+  out.appendChild(lsStepTable(4, '品种随机：用品种替换符号',
+    varPerm ? '符号对应关系：' + Array.from({length:n},(_,k)=>T(k)).join('、') + ' 依次对应 ' +
+      varPerm.map(v=>LSV(v)).join('、') + '。请在下方最终布局图中把第③步的符号替换为对应品种。'
+      : '尚未生成品种随机顺序，请点击本步骤标题右侧的“生成品种随机顺序”按钮（该按钮只生成品种顺序）。',
+    !!varPerm, body => {
+      body.appendChild(mk('p','hint','第③步完成后，按上面的对应关系把每个符号换成品种，填入下方“最终布局图”。'));
+    }, { id: 'ls-var-rand', label: '生成品种随机顺序', done: !!varPerm, onClick: () => lsGenPerm('var') }));
+}
+
+/* 四步校验：供提交评分使用 */
+function lsEvaluate() {
+  const n = lsState.n;
+  const { baseSel, rowStage, colStage, rowPerm, colPerm, varPerm, sel } = lsState;
+  const isLatin = mat => {
+    if (!mat || mat.length !== n) return false;
+    for (let i = 0; i < n; i++) {
+      if (!mat[i] || mat[i].length !== n) return false;
+      if (mat[i].some(v => v == null) || new Set(mat[i]).size !== n) return false;
+      const col = mat.map(row => row[i]);
+      if (col.some(v => v == null) || new Set(col).size !== n) return false;
+    }
+    return true;
+  };
+  const baseOk = isLatin(baseSel);
+  const rowOk = !!rowPerm && isLatin(rowStage) && rowStage.every((row, i) =>
+    row.every((v, j) => v === baseSel[rowPerm[i]][j]));
+  const colOk = !!colPerm && isLatin(colStage) && colStage.every((row, i) =>
+    row.every((v, j) => v === baseSel[rowPerm[i]][colPerm[j]]));
+  const finalOk = !!varPerm && !!rowPerm && !!colPerm && baseSel.length === n &&
+    sel.length === n * n && sel.every((v, idx) => {
+      const i = Math.floor(idx / n), j = idx % n;
+      return v === varPerm[baseSel[rowPerm[i]][colPerm[j]]];
+    });
+  return { baseOk, rowOk, colOk, finalOk };
+}
+
+function lsResetGrid() {
+  const { n } = lsReadParams();
+  if (n === null) {
+    lsState = { n, ready: false, baseSel: [], rowStage: [], colStage: [], sel: [],
+                rowPerm: null, colPerm: null, varPerm: null, usedRandom: false };
+    lsRenderSteps();
+    $('#ls-grid').innerHTML = '<div class="param-hint">请先根据任务卡填写“阶数 n（=品种数）”，填好后将自动生成各步骤表格。</div>';
+    return;
+  }
+  const stdMat = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => (i + j) % n));
+  lsState = { n, ready: true, baseSel: stdMat, rowStage: emptyMat(n), colStage: emptyMat(n),
+              sel: new Array(n * n).fill(null),
+              rowPerm: null, colPerm: null, varPerm: null, usedRandom: false };
+  lsRenderSteps();
+  lsRenderGrid();
+}
+
+$('#ls-clear').addEventListener('click', lsResetGrid);
+$('#ls-n').addEventListener('change', lsResetGrid);
+
+/* ==================== 4. 裂区设计（整块空地自行划区） ==================== */
+let spState = { m: null, s: null, b: null, dir: 'row', ready: false, sel: [], randTable: null, usedRandom: false };
+
+function spReadParams(){ return { m: readRequiredInt('#sp-m', 2, 4), s: readRequiredInt('#sp-s', 2, 6), b: readRequiredInt('#sp-b', 2, 6), dir: $('#sp-dir').value }; }
+
+function spCellsCount() {
+  const width = spState.m * spState.s;
+  return spState.dir === 'row'
+    ? { rows: spState.b, cols: width }
+    : { rows: width, cols: spState.b };
+}
+
+function spRenderGrid() {
+  const { m, s, dir, sel } = spState;
+  const { rows, cols } = spCellsCount();
+  const wrap = $('#sp-grid');
+  wrap.innerHTML = '';
+  const grid = mk('div', 'plot-grid');
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(64px, 1fr))`;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const idx = r * cols + c;
+      const cell = mk('div', 'plot-cell');
+      const selEl = document.createElement('select');
+      const o0 = document.createElement('option');
+      o0.value = ''; o0.textContent = '—';
+      selEl.appendChild(o0);
+      for (let mi = 0; mi < m; mi++) {
+        for (let si = 0; si < s; si++) {
+          const o = document.createElement('option');
+          o.value = mi + '-' + si;
+          o.textContent = 'I' + (mi + 1) + '·V' + (si + 1);
+          selEl.appendChild(o);
+        }
+      }
+      selEl.value = sel[idx] == null ? '' : (sel[idx].m + '-' + sel[idx].s);
+      selEl.addEventListener('change', () => {
+        if (selEl.value === '') { spState.sel[idx] = null; return; }
+        const [mi, si] = selEl.value.split('-').map(Number);
+        spState.sel[idx] = { m: mi, s: si };
+      });
+      cell.appendChild(selEl);
+      grid.appendChild(cell);
+    }
+  }
+  wrap.appendChild(grid);
+}
+
+function spSyncUsed(){
+  spState.usedRandom = spState.ready && spState.b > 0 &&
+    spState.randTable.length === spState.b &&
+    spState.randTable.every(rt => rt && rt.mOrder && rt.subRands &&
+      rt.subRands.length === spState.m && rt.subRands.every(Boolean));
+}
+
+/* 两级随机数：主区按区组、裂区按主区，逐组独立生成 */
+function spRenderRandomPanels() {
+  const out = $('#sp-rand-out');
+  out.innerHTML = '';
+  if (!spState.ready) {
+    out.appendChild(mk('div', 'param-hint', '请先填写“主区水平数”“裂区水平数”和“区组数”，填好后即可逐组生成随机数。'));
+    return;
+  }
+  const { b, m, s } = spState;
+  out.appendChild(mk('h3', null, '两级随机数参考（主区按区组、裂区按主区，各自独立生成）'));
+  out.appendChild(mk('p', 'hint',
+    `每个区组的主区随机数单独生成（${m} 个主区）；主区生成后，该区组内每个主区的裂区随机数（${s} 个裂区）也各自单独生成。` +
+    '请自己按随机数从小到大排序，确定每个主区填哪个处理、每个裂区填哪个品种。'));
+  for (let bi = 0; bi < b; bi++) {
+    const block = mk('div', 'step-block');
+    const head = mk('div', 'step-head');
+    const title = mk('span', 'step-title');
+    title.appendChild(mk('span', 'idx', String(bi + 1)));
+    title.appendChild(document.createTextNode('区组 ' + (bi + 1) + ' · 主区随机数'));
+    head.appendChild(title);
+    const btn = mk('button', 'mini-btn', spState.randTable[bi] ? '重新生成本区组主区随机数' : '生成本区组主区随机数');
+    if (spState.randTable[bi]) btn.classList.add('regenerated');
+    btn.addEventListener('click', () => spGenMain(bi));
+    head.appendChild(btn);
+    block.appendChild(head);
+    const body = mk('div', 'step-body');
+    block.appendChild(body);
+    out.appendChild(block);
+    spRenderMainTable(bi, body);
+  }
+}
+
+function spRenderMainTable(bi, body) {
+  body.innerHTML = '';
+  const m = spState.m;
+  const rt = spState.randTable[bi];
+  if (!rt) {
+    body.appendChild(mk('div', 'empty-tip', '尚未生成主区随机数 · 点击上方按钮单独生成本区组的主区随机数'));
+    return;
+  }
+  const table = mk('table', 'data');
+  const hr = table.createTHead().insertRow();
+  hr.appendChild(mk('th', null, ''));
+  for (let i = 0; i < m; i++) hr.appendChild(mk('th', null, '主区 ' + (i + 1)));
+  const tb = table.createTBody();
+  const tr = tb.insertRow();
+  tr.appendChild(mk('td', null, '随机数'));
+  rt.mRnd.forEach(v => tr.appendChild(mk('td', null, v.toFixed(4))));
+  body.appendChild(table);
+
+  for (let pi = 0; pi < m; pi++) {
+    const sub = mk('div', 'sub-block');
+    const sh = mk('div', 'step-head');
+    const st = mk('span', 'step-title');
+    st.appendChild(mk('span', 'idx', String(pi + 1)));
+    st.appendChild(document.createTextNode('主区 ' + (pi + 1) + ' 内的裂区随机数'));
+    sh.appendChild(st);
+    const btn2 = mk('button', 'mini-btn', rt.subRands[pi] ? '重新生成本主区裂区随机数' : '生成本主区裂区随机数');
+    if (rt.subRands[pi]) btn2.classList.add('regenerated');
+    btn2.addEventListener('click', () => spGenSub(bi, pi));
+    sh.appendChild(btn2);
+    sub.appendChild(sh);
+    const sbody = mk('div', 'step-body');
+    sub.appendChild(sbody);
+    body.appendChild(sub);
+    spRenderSubTable(bi, pi, sbody);
+  }
+}
+
+function spRenderSubTable(bi, pi, body) {
+  body.innerHTML = '';
+  const s = spState.s;
+  const sub = spState.randTable[bi].subRands[pi];
+  if (!sub) {
+    body.appendChild(mk('div', 'empty-tip', '尚未生成本主区的裂区随机数 · 点击上方按钮单独生成'));
+    return;
+  }
+  const table = mk('table', 'data');
+  const hr = table.createTHead().insertRow();
+  hr.appendChild(mk('th', null, ''));
+  for (let i = 0; i < s; i++) hr.appendChild(mk('th', null, '裂区 ' + (i + 1)));
+  const tb = table.createTBody();
+  const tr = tb.insertRow();
+  tr.appendChild(mk('td', null, '随机数'));
+  sub.rnd.forEach(v => tr.appendChild(mk('td', null, v.toFixed(4))));
+  body.appendChild(table);
+}
+
+function spGenMain(bi) {
+  const { m, s, b, dir } = spReadParams();
+  if (m === null || s === null || b === null) { markMissing(['#sp-m', '#sp-s', '#sp-b']); return; }
+  if (!spState.ready || m !== spState.m || s !== spState.s || b !== spState.b || dir !== spState.dir) {
+    spResetGrid();
+    if (!spState.ready) return;
+  }
+  const { rnd: mr, order: mOrder } = randomRndsNotNatural(m);
+  spState.randTable[bi] = { mRnd: mr, mOrder, subRands: new Array(m).fill(null) };
+  spSyncUsed();
+  const block = $('#sp-rand-out').querySelectorAll('.step-block')[bi];
+  if (block) {
+    spRenderMainTable(bi, block.querySelector('.step-body'));
+    const btn = block.querySelector('.mini-btn');
+    if (btn) { btn.textContent = '重新生成本区组主区随机数'; btn.classList.add('regenerated'); }
+  }
+}
+
+function spGenSub(bi, pi) {
+  if (!spState.ready || bi >= spState.b || pi >= spState.m) return;
+  if (!spState.randTable[bi]) return;
+  spState.randTable[bi].subRands[pi] = randomRndsNotNatural(spState.s);
+  spSyncUsed();
+  const block = $('#sp-rand-out').querySelectorAll('.step-block')[bi];
+  if (!block) return;
+  const subs = block.querySelectorAll('.sub-block');
+  if (subs[pi]) {
+    spRenderSubTable(bi, pi, subs[pi].querySelector('.step-body'));
+    const btn = subs[pi].querySelector('.mini-btn');
+    if (btn) { btn.textContent = '重新生成本主区裂区随机数'; btn.classList.add('regenerated'); }
+  }
+}
+
+function spResetGrid() {
+  const { m, s, b, dir } = spReadParams();
+  if (m === null || s === null || b === null) {
+    spState = { m, s, b, dir, ready: false, sel: [], randTable: [], usedRandom: false };
+    $('#sp-grid').innerHTML = '<div class="param-hint">请先根据任务卡填写“主区水平数”“裂区水平数”和“区组数”，填好后将自动生成试验地布局图。</div>';
+    spRenderRandomPanels();
+    return;
+  }
+  const width = m * s;
+  const { rows, cols } = dir === 'row' ? { rows: b, cols: width } : { rows: width, cols: b };
+  spState = { m, s, b, dir, ready: true, sel: new Array(rows * cols).fill(null),
+              randTable: new Array(b).fill(null), usedRandom: false };
+  spRenderGrid();
+  spRenderRandomPanels();
+}
+
+$('#sp-clear').addEventListener('click', spResetGrid);
+['#sp-m', '#sp-s', '#sp-b', '#sp-dir'].forEach(sel => {
+  $(sel).addEventListener('change', spResetGrid);
+});
+
+/* 4-前置. 主区/副区因素判断：灌溉方式→主区，小麦品种→裂区 */
+const spGate = { main: '', sub: '', passed: false };
+$('#sp-gate-check').addEventListener('click', () => {
+  spGate.main = $('#sp-gate-main').value;
+  spGate.sub = $('#sp-gate-sub').value;
+  const fb = $('#sp-gate-feedback');
+  if (!spGate.main || !spGate.sub) {
+    fb.style.color = '#dc2626';
+    fb.textContent = '✗ 请先为“主区因素”和“副区（裂区）因素”各选择一个答案。';
+    return;
+  }
+  const correct = spGate.main === 'irrigation' && spGate.sub === 'variety';
+  if (correct) {
+    spGate.passed = true;
+    $('#sp-locked').classList.remove('locked');
+    fb.style.color = '#059669';
+    fb.textContent = '✓ 判断正确：灌溉方式需要大面积作业、不便频繁更换，应放在主区；' +
+      '小麦品种在同一主区内可灵活更换，应放在裂区。已进入下一步，请继续完成布局任务。';
+    $('#panel-sp').querySelector('#sp-locked').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    fb.style.color = '#dc2626';
+    fb.textContent = '✗ 还不对。提示：需要大面积作业、不便频繁更换的因素应放在主区；' +
+      '便于在小区内灵活更换的因素应放在裂区。请重新判断后再确认。';
+  }
+});
+
+/* 初始化 */
+crdResetGrid();
+rcbdResetGrid();
+lsResetGrid();
+spResetGrid();
+
+/* ==================== 设计说明卡（判断题） ==================== */
+const QUIZ = {
+  crd: {
+    title: '设计说明卡 · 完全随机设计',
+    stmts: [
+      { t: '处理完全随机地分配给所有试验单元，只做一次随机化。' },
+      { t: '各处理的重复次数必须完全相同，否则试验无效。' },
+      { t: '适合试验单元较少、环境条件比较均匀的试验。' },
+      { t: '能够有效消除田间单向肥力梯度造成的差异。' },
+      { t: '设计简单、重复数灵活，误差自由度较大。' }
+    ]
+  },
+  rcbd: {
+    title: '设计说明卡 · 随机区组设计',
+    stmts: [
+      { t: '先按环境梯度把试验单元划分为区组，再在区组内随机安排处理。' },
+      { t: '各区组内可以安排不同数量的处理，不必完整。' },
+      { t: '体现了“局部控制”原则，可消除一个方向的环境差异。' },
+      { t: '区组数越多，误差自由度越大，但占用的试验面积也越多。' },
+      { t: '区组越大越能体现局部控制的效果。' }
+    ]
+  },
+  ls: {
+    title: '设计说明卡 · 拉丁方试验设计',
+    stmts: [
+      { t: '行数、列数与处理数必须相等。' },
+      { t: '每一行、每一列中，每个处理都恰好出现一次。' },
+      { t: '可以同时控制两个方向的环境变异。' },
+      { t: '处理数较少时误差自由度偏小，检验灵敏度较低。' },
+      { t: '出现缺区时直接删除缺失小区即可，影响不大。' }
+    ]
+  },
+  sp: {
+    title: '设计说明卡 · 裂区试验设计',
+    stmts: [
+      { t: '主区随机一次，裂区在主区内部再随机一次。' },
+      { t: '裂区处理可以跨主区自由排列，不必受主区限制。' },
+      { t: '主区面积大、精度较低；裂区面积小、精度较高。' },
+      { t: '适合因素有主次之分，或某因素操作不便、需要大面积作业的情形。' },
+      { t: '操作繁琐、不容易更换水平的因素设置为裂区因素，便于调整、适合精细考察的因素设置为主区因素。' }
+    ]
+  }
+};
+
+const quizAnswers = { crd: [], rcbd: [], ls: [], sp: [] };
+
+function renderQuiz(containerId, key) {
+  const q = QUIZ[key];
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  c.appendChild(mk('h3', null, q.title));
+  c.appendChild(mk('p', 'hint', '请逐条判断下列说法：每一条都必须明确选择“正确”或“错误”，不选视为未作答。'));
+  const list = mk('div', 'tf-list');
+  q.stmts.forEach((s, i) => {
+    const row = mk('div', 'tf-item');
+    row.appendChild(mk('span', 'tf-text', (i + 1) + '. ' + s.t));
+    const choices = mk('div', 'tf-choices');
+    [true, false].forEach(val => {
+      const lab = mk('label', 'tf-opt');
+      const rb = document.createElement('input');
+      rb.type = 'radio';
+      rb.name = 'quiz-' + key + '-' + i;
+      rb.value = val ? 'true' : 'false';
+      rb.checked = quizAnswers[key][i] === val;
+      lab.classList.toggle('on', rb.checked);
+      rb.addEventListener('change', () => {
+        lab.classList.toggle('on', rb.checked);
+        if (rb.checked) quizAnswers[key][i] = val;
+      });
+      lab.appendChild(rb);
+      lab.appendChild(mk('span', null, val ? '正确' : '错误'));
+      choices.appendChild(lab);
+    });
+    row.appendChild(choices);
+    list.appendChild(row);
+  });
+  c.appendChild(list);
+}
+
+renderQuiz('crd-quiz', 'crd');
+renderQuiz('rcbd-quiz', 'rcbd');
+renderQuiz('ls-quiz', 'ls');
+renderQuiz('sp-quiz', 'sp');
+
+/* ==================== 5. 找错纠错 ==================== */
+const ERRORS = [
+  {
+    title: '案例 A · 随机区组设计（3 个区组 × 4 个辣椒品种 A–D）',
+    grid: [
+      ['A','B','C','D'],
+      ['A','B','A','C'],
+      ['D','C','B','A']
+    ],
+    rowLabels: ['区组 I','区组 II','区组 III'],
+    colLabels: ['小区 1','小区 2','小区 3','小区 4'],
+    options: ['区组内某品种重复、另一品种缺失','区组之间品种分配不一致','完全没有随机化','没有错误']
+  },
+  {
+    title: '案例 B · 完全随机设计（5 个番茄品种 A–E × 4 次重复 = 20 盆）',
+    grid: [
+      ['A','B','C','D','E'],
+      ['B','A','D','C','E'],
+      ['A','C','B','D','E'],
+      ['A','B','C','D','E']
+    ],
+    rowLabels: ['第 1 排','第 2 排','第 3 排','第 4 排'],
+    colLabels: ['盆 1','盆 2','盆 3','盆 4','盆 5'],
+    options: ['重复数不均衡','试验单元按固定顺序排列、缺少随机化','盆数不正确','没有错误']
+  },
+  {
+    title: '案例 C · 拉丁方设计（4 个黄瓜品种 A–D，4×4，含多处错误）',
+    grid: [
+      ['A','B','C','D'],
+      ['A','C','D','A'],
+      ['C','D','A','B'],
+      ['D','A','B','C']
+    ],
+    rowLabels: ['行 1','行 2','行 3','行 4'],
+    colLabels: ['列 1','列 2','列 3','列 4'],
+    options: ['仅第 1 行有重复','第 2 行重复且第 1 列也重复','行数与列数不等','没有错误']
+  },
+  {
+    title: '案例 D · 裂区设计（2 个区组 × 2 个主区 × 3 个裂区，主区 = 灌溉方式 I1/I2，裂区 = 番茄品种 V1–V3，含多处错误）',
+    grid: [
+      ['I1·V1','I1·V2','I1·V3','I1·V1','I1·V2','I1·V3'],
+      ['I2·V1','I2·V2','I2·V3','I2·V1','I2·V1','I2·V2']
+    ],
+    rowLabels: ['区组 I','区组 II'],
+    options: ['仅区组 II 主区处理错误','区组 I 主区重复、区组 II 裂区重复，两处错误','裂区数量不对','没有错误']
+  },
+  {
+    title: '案例 E · 完全随机设计（3 个马铃薯品种 A–C × 5 次重复 = 15 个小区，含多处错误）',
+    grid: [
+      ['A','B','C','A','B'],
+      ['A','B','C','A','B'],
+      ['C','A','B','C','A']
+    ],
+    rowLabels: ['第 1 行','第 2 行','第 3 行'],
+    colLabels: ['小区 1','小区 2','小区 3','小区 4','小区 5'],
+    options: ['重复数不均衡','前两行按固定顺序排列、缺少随机化，且 C 少一次','小区数不对','没有错误']
+  },
+  {
+    title: '案例 F · 拉丁方设计（5 个油菜品种 A–E，5×5）',
+    grid: [
+      ['A','B','C','D','E'],
+      ['B','C','D','E','A'],
+      ['C','D','E','A','B'],
+      ['D','E','A','B','C'],
+      ['E','A','B','C','D']
+    ],
+    rowLabels: ['行 1','行 2','行 3','行 4','行 5'],
+    colLabels: ['列 1','列 2','列 3','列 4','列 5'],
+    options: ['行数与列数不相等','每行每列都满足，但未进行行列随机化','某行有重复品种','没有错误']
+  },
+  {
+    title: '案例 G · 随机区组设计（4 个区组 × 5 个水稻品种 A–E）',
+    grid: [
+      ['A','B','C','D','E'],
+      ['A','B','C','D','E'],
+      ['B','C','D','E','A'],
+      ['C','D','E','A','B']
+    ],
+    rowLabels: ['区组 I','区组 II','区组 III','区组 IV'],
+    colLabels: ['小区 1','小区 2','小区 3','小区 4','小区 5'],
+    options: ['区组 I、II 顺序相同，缺少区组内随机化','区组内品种不完整','区组数少于品种数','没有错误']
+  },
+  {
+    title: '案例 H · 裂区设计（2 个区组 × 2 个主区 × 3 个裂区，主区 = 耕作方式 T1/T2，裂区 = 大豆品种 V1–V3）',
+    grid: [
+      ['T1·V1','T1·V2','T1·V3','T2·V1','T2·V2','T2·V3'],
+      ['T1·V1','T1·V2','T1·V3','T2·V1','T2·V2','T2·V3']
+    ],
+    rowLabels: ['区组 I','区组 II'],
+    options: ['裂区数量不正确','主区水平完整，但主区顺序与裂区顺序均未随机','区组数太少','没有错误']
+  }
+];
+
+const ERRORS_DISPLAY = shuffle(ERRORS.map((e, i) => ({ ...e, _origIdx: i })));
+const errAnswers = [];
+
+(function renderErrors() {
+  const wrap = document.getElementById('error-list');
+  wrap.innerHTML = '';
+  ERRORS_DISPLAY.forEach((c, ci) => {
+    const card = mk('div', 'card');
+    // 题目顺序保持随机打乱不变，仅按显示顺序把案例名重编为 A–H
+    const displayTitle = c.title.replace(/^案例\s*[A-H]/, '案例 ' + LETTERS[ci]);
+    card.appendChild(mk('h3', null, displayTitle));
+    const table = mk('table', 'data');
+    const hr = table.createTHead().insertRow();
+    hr.appendChild(mk('th', null, ''));
+    const nCol = c.grid[0].length;
+    for (let j = 0; j < nCol; j++) {
+      hr.appendChild(mk('th', null, (c.colLabels && c.colLabels[j]) || ('小区 ' + (j + 1))));
+    }
+    const tb = table.createTBody();
+    c.grid.forEach((row, i) => {
+      const tr = tb.insertRow();
+      tr.appendChild(mk('th', null, (c.rowLabels && c.rowLabels[i]) || ('第 ' + (i + 1) + ' 行')));
+      row.forEach(v => {
+        const td = mk('td', null, v);
+        tr.appendChild(td);
+      });
+    });
+    const sc = mk('div', 'scroll');
+    sc.appendChild(table);
+    card.appendChild(sc);
+    const opts = mk('div', 'options');
+    c.options.forEach((o, oi) => {
+      const lab = mk('label', 'opt');
+      const inp = document.createElement('input');
+      inp.type = 'radio';
+      inp.name = 'err' + ci;
+      inp.value = oi;
+      inp.addEventListener('change', () => { errAnswers[c._origIdx] = oi; });
+      lab.appendChild(inp);
+      lab.appendChild(mk('span', null, o));
+      opts.appendChild(lab);
+    });
+    card.appendChild(opts);
+    wrap.appendChild(card);
+  });
+})();
+
+/* ==================== 6. 情境选设计 ==================== */
+const DESIGNS = [
+  { key: 'crd', name: '完全随机设计' },
+  { key: 'rcbd', name: '随机区组设计' },
+  { key: 'ls', name: '拉丁方试验设计' },
+  { key: 'sp', name: '裂区试验设计' }
+];
+
+const SCENARIOS = [
+  { text: '在同一间人工气候箱中摆放 5 个生菜品种，每品种 6 盆，箱内各层光照和温度基本均匀。' },
+  { text: '比较 6 个小麦品系，试验田沿东西方向有稳定的土壤含水量梯度，划分为 5 个区组。' },
+  { text: '比较 5 个花生品种，试验地南北向和东西向都存在土壤质地差异。' },
+  { text: '研究施肥方式（3 种，需机械撒施、不便频繁更换）与 4 个小麦品种的组合效应。' },
+  { text: '比较 4 个甘蔗品种，同一块试验田沿灌溉渠方向有稳定的水分梯度。' },
+  { text: '研究耕作深度（2 种，需大型农机作业）与 5 个玉米品种的组合效应。' },
+  { text: '4 个茶树品种，同一块茶园东西向和南北向都存在光照差异。' },
+  { text: '同一培养室内 30 个培养皿，环境一致，比较 5 种培养基对某种真菌的影响，每种 6 皿。' },
+  { text: '在 4 个不同海拔的试验点比较 3 个燕麦品种，每个试点内土壤条件一致。' },
+  { text: '比较 4 个水稻品种在 3 种灌溉量下的表现。' }
+];
+
+const scAnswers = [];
+
+(function renderScenarios() {
+  const wrap = document.getElementById('scenario-list');
+  wrap.innerHTML = '';
+  SCENARIOS.forEach((s, i) => {
+    const row = mk('div', 'scenario');
+    row.appendChild(mk('div', 'sc-text', (i + 1) + '. ' + s.text));
+    const sel = document.createElement('select');
+    sel.dataset.idx = i;
+    const o0 = document.createElement('option');
+    o0.value = ''; o0.textContent = '请选择…';
+    sel.appendChild(o0);
+    DESIGNS.forEach(d => {
+      const o = document.createElement('option');
+      o.value = d.key; o.textContent = d.name;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', () => { scAnswers[i] = sel.value; });
+    row.appendChild(sel);
+    wrap.appendChild(row);
+  });
+})();
+
+/* ==================== 下载 JSON 文件 ==================== */
+function downloadJSON(obj, filename) {
+  const str = JSON.stringify(obj, null, 2);
+  const blob = new Blob([str], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ==================== 提交逻辑（学生端：只保存答案，不评分） ==================== */
+$('#submit-btn').addEventListener('click', () => {
+  const name = $('#stu-name').value.trim();
+  const sid = $('#stu-id').value.trim();
+  const cls = $('#stu-class').value.trim();
+  const status = $('#submit-status');
+
+  if (!name || !sid) {
+    status.style.color = '#dc2626';
+    status.textContent = '✗ 请填写姓名和学号后再提交。';
+    return;
+  }
+
+  const unfinished = [];
+  if (!crdState.ready || crdState.sel.length === 0 || crdState.sel.some(v => v == null)) unfinished.push('完全随机设计：未填参数或布局图未填完');
+  if (!rcbdState.ready || rcbdState.sel.length === 0 || rcbdState.sel.some(v => v == null)) unfinished.push('随机区组设计：未填参数或布局图未填完');
+  else {
+    const miss = rcbdState.randTable.filter(v => !v).length;
+    if (miss) unfinished.push(`随机区组设计：还有 ${miss} 个区组未生成随机数`);
+  }
+  if (!lsState.ready || lsState.sel.length === 0 || lsState.sel.some(v => v == null)) unfinished.push('拉丁方设计：未填参数或布局图未填完');
+  else {
+    const missGen = [lsState.rowPerm, lsState.colPerm, lsState.varPerm].filter(v => !v).length;
+    if (missGen) unfinished.push(`拉丁方设计：还有 ${missGen} 组随机顺序未生成`);
+    if (lsState.rowPerm && lsState.rowStage.some(row => row.some(v => v == null))) unfinished.push('拉丁方设计：②行随机步骤未填完');
+    if (lsState.colPerm && lsState.colStage.some(row => row.some(v => v == null))) unfinished.push('拉丁方设计：③列随机步骤未填完');
+  }
+  if (!spGate.passed) unfinished.push('裂区设计：未完成“主区 / 副区因素”前置判断');
+  if (!spState.ready || spState.sel.length === 0) unfinished.push('裂区设计：未填参数或布局图未填完');
+  else {
+    spState.sel.forEach(o => {
+      if (o == null) unfinished.push('裂区设计布局图未填完');
+    });
+    const genMain = spState.randTable.filter(rt => rt && rt.mOrder).length;
+    const genSub = spState.randTable.reduce((n, rt) => n + (rt && rt.subRands ? rt.subRands.filter(Boolean).length : 0), 0);
+    if (genMain < spState.b) unfinished.push(`裂区设计：还有 ${spState.b - genMain} 个区组未生成主区随机数`);
+    if (genSub < spState.b * spState.m) unfinished.push(`裂区设计：还有 ${spState.b * spState.m - genSub} 个主区未生成裂区随机数`);
+  }
+  const quizMissing = ['crd', 'rcbd', 'ls', 'sp'].reduce((n, key) =>
+    n + QUIZ[key].stmts.filter((_, i) => quizAnswers[key][i] === undefined).length, 0);
+  if (quizMissing) unfinished.push(`设计说明卡还有 ${quizMissing} 条未选择“正确 / 错误”`);
+  if (errAnswers.filter(v => v !== undefined).length < ERRORS.length) unfinished.push('找错纠错未全部作答');
+  if (scAnswers.filter(v => v !== undefined && v !== '').length < SCENARIOS.length) unfinished.push('情境选设计未全部作答');
+
+  if (unfinished.length) {
+    status.style.color = '#dc2626';
+    status.textContent = '✗ 还有未完成的内容：' + unfinished.join('；') + '。请全部完成后提交。';
+    return;
+  }
+
+  const record = {
+    name, sid, cls,
+    time: new Date().toLocaleString('zh-CN'),
+    raw: {
+      crd: { t: crdState.t, r: crdState.r, sel: crdState.sel.slice(),
+             randTable: crdState.randTable ? crdState.randTable.slice() : null,
+             usedRandom: crdState.usedRandom },
+      rcbd: { t: rcbdState.t, b: rcbdState.b, dir: rcbdState.dir, sel: rcbdState.sel.slice(),
+              randTable: rcbdState.randTable.map(rt => rt ? { rnd: rt.rnd.slice(), order: rt.order.slice() } : null),
+              usedRandom: rcbdState.usedRandom },
+      ls: { n: lsState.n, sel: lsState.sel.slice(), usedRandom: lsState.usedRandom,
+            rowPerm: lsState.rowPerm, colPerm: lsState.colPerm, varPerm: lsState.varPerm,
+            baseSel: lsState.baseSel.map(row => row.slice()),
+            rowStage: lsState.rowStage.map(row => row.slice()),
+            colStage: lsState.colStage.map(row => row.slice()) },
+      sp: { m: spState.m, s: spState.s, b: spState.b, dir: spState.dir,
+            sel: spState.sel.map(o => o ? { m: o.m, s: o.s } : null),
+            usedRandom: spState.usedRandom,
+            randTable: spState.randTable.map(rt => rt ? {
+              mRnd: rt.mRnd.slice(), mOrder: rt.mOrder.slice(),
+              subRands: rt.subRands.map(sub => sub ? { rnd: sub.rnd.slice(), order: sub.order.slice() } : null)
+            } : null),
+            gate: { main: spGate.main, sub: spGate.sub, passed: spGate.passed } },
+      quiz: JSON.parse(JSON.stringify(quizAnswers)),
+      err: errAnswers.slice(),
+      sc: scAnswers.slice()
+    }
+  };
+
+  downloadJSON(record, `${sid}_${name}_生物统计实验答案.json`);
+
+  status.style.color = '#059669';
+  status.textContent = '✓ 已成功提交！答案文件已自动下载，请把下载的 JSON 文件发给老师，由老师评分。';
+  $('#submit-btn').disabled = true;
+  $('#submit-btn').textContent = '已提交';
+  $('#stu-name').disabled = true;
+  $('#stu-id').disabled = true;
+  $('#stu-class').disabled = true;
+});
+
+</script>
+</body>
+</html>
