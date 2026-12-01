@@ -157,10 +157,6 @@
   .submit-bar{background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;
         padding:18px 20px;margin-bottom:16px}
   .submit-bar h2{margin:0 0 10px;font-size:17px;color:#1e3a8a}
-  .submit-bar .fields{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px}
-  .submit-bar label{display:flex;flex-direction:column;font-size:13px;color:#475569;gap:4px}
-  .submit-bar input{padding:8px 12px;border:1px solid #bfdbfe;border-radius:8px;
-        font-size:14px;min-width:180px;font-family:inherit;background:#fff}
   .submit-bar .status{font-size:14px;margin-top:10px;font-weight:700}
 
   .teacher-box{background:#fff7ed;border:2px solid #fdba74;border-radius:14px;
@@ -196,6 +192,17 @@
   .fert-side{font-size:12.5px;color:#92400e;font-weight:600;white-space:nowrap}
   .fert-dir{display:flex;justify-content:space-between;font-size:12px;color:#a16207;
         margin-top:4px;padding:0 46px}
+  .result-panel{margin-top:16px;background:#f8fafc;border:2px solid #86efac;border-radius:14px;padding:16px}
+  .result-panel[hidden]{display:none}
+  .result-total{font-size:20px;font-weight:700;color:#166534;margin-bottom:10px}
+  .result-item{border-top:1px dashed #cbd5e1;padding:10px 0}
+  .result-head{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+  .result-name{font-weight:700;color:#0f172a}
+  .result-score{font-weight:700;color:#0f766e}
+  .result-desc{font-size:13px;color:#475569;margin-top:4px;line-height:1.6}
+  .result-sub{font-size:12.5px;color:#64748b;margin-top:6px;line-height:1.7}
+  .result-ok{color:#059669}
+  .result-bad{color:#dc2626}
 </style>
 </head>
 <body>
@@ -445,15 +452,11 @@
 <section class="panel" id="panel-submit">
   <div class="submit-bar">
     <h2>✉ 完成全部练习后在此提交</h2>
-    <p class="hint">请确认已填完前 4 个设计关卡的布局图、每张设计说明卡中每条说法的“正确 / 错误”判断，并完成找错纠错与情境选设计，再填写姓名与学号提交。
-      提交后将下载一个答案文件（JSON），请把这个文件发给老师，由老师评分。</p>
-    <div class="fields">
-      <label>姓名<input id="stu-name" placeholder="请填写真实姓名"></label>
-      <label>学号<input id="stu-id" placeholder="请填写学号"></label>
-      <label>班级（可选）<input id="stu-class" placeholder="如：种子2501"></label>
-    </div>
-    <button class="primary" id="submit-btn">提交并下载答案文件</button>
+    <p class="hint">请确认已填完前 4 个设计关卡的布局图、每张设计说明卡中每条说法的“正确 / 错误”判断，并完成找错纠错与情境选设计后提交。
+      提交后将立即显示总分与逐项评价，无需填写个人信息，也无需生成或发送任何文件。</p>
+    <button class="primary" id="submit-btn">提交并查看成绩</button>
     <div class="status" id="submit-status"></div>
+    <div id="result-panel" class="result-panel" hidden></div>
   </div>
 </section>
 
@@ -1211,41 +1214,41 @@ const QUIZ = {
   crd: {
     title: '设计说明卡 · 完全随机设计',
     stmts: [
-      { t: '处理完全随机地分配给所有试验单元，只做一次随机化。' },
-      { t: '各处理的重复次数必须完全相同，否则试验无效。' },
-      { t: '适合试验单元较少、环境条件比较均匀的试验。' },
-      { t: '能够有效消除田间单向肥力梯度造成的差异。' },
-      { t: '设计简单、重复数灵活，误差自由度较大。' }
+      { t: '处理完全随机地分配给所有试验单元，只做一次随机化。', ok: true },
+      { t: '各处理的重复次数必须完全相同，否则试验无效。', ok: false },
+      { t: '适合试验单元较少、环境条件比较均匀的试验。', ok: true },
+      { t: '能够有效消除田间单向肥力梯度造成的差异。', ok: false },
+      { t: '设计简单、重复数灵活，误差自由度较大。', ok: true }
     ]
   },
   rcbd: {
     title: '设计说明卡 · 随机区组设计',
     stmts: [
-      { t: '先按环境梯度把试验单元划分为区组，再在区组内随机安排处理。' },
-      { t: '各区组内可以安排不同数量的处理，不必完整。' },
-      { t: '体现了“局部控制”原则，可消除一个方向的环境差异。' },
-      { t: '区组数越多，误差自由度越大，但占用的试验面积也越多。' },
-      { t: '区组越大越能体现局部控制的效果。' }
+      { t: '先按环境梯度把试验单元划分为区组，再在区组内随机安排处理。', ok: true },
+      { t: '各区组内可以安排不同数量的处理，不必完整。', ok: false },
+      { t: '体现了“局部控制”原则，可消除一个方向的环境差异。', ok: true },
+      { t: '区组数越多，误差自由度越大，但占用的试验面积也越多。', ok: true },
+      { t: '区组越大越能体现局部控制的效果。', ok: false }
     ]
   },
   ls: {
     title: '设计说明卡 · 拉丁方试验设计',
     stmts: [
-      { t: '行数、列数与处理数必须相等。' },
-      { t: '每一行、每一列中，每个处理都恰好出现一次。' },
-      { t: '可以同时控制两个方向的环境变异。' },
-      { t: '处理数较少时误差自由度偏小，检验灵敏度较低。' },
-      { t: '出现缺区时直接删除缺失小区即可，影响不大。' }
+      { t: '行数、列数与处理数必须相等。', ok: true },
+      { t: '每一行、每一列中，每个处理都恰好出现一次。', ok: true },
+      { t: '可以同时控制两个方向的环境变异。', ok: true },
+      { t: '处理数较少时误差自由度偏小，检验灵敏度较低。', ok: true },
+      { t: '出现缺区时直接删除缺失小区即可，影响不大。', ok: false }
     ]
   },
   sp: {
     title: '设计说明卡 · 裂区试验设计',
     stmts: [
-      { t: '主区随机一次，裂区在主区内部再随机一次。' },
-      { t: '裂区处理可以跨主区自由排列，不必受主区限制。' },
-      { t: '主区面积大、精度较低；裂区面积小、精度较高。' },
-      { t: '适合因素有主次之分，或某因素操作不便、需要大面积作业的情形。' },
-      { t: '操作繁琐、不容易更换水平的因素设置为裂区因素，便于调整、适合精细考察的因素设置为主区因素。' }
+      { t: '主区随机一次，裂区在主区内部再随机一次。', ok: true },
+      { t: '裂区处理可以跨主区自由排列，不必受主区限制。', ok: false },
+      { t: '主区面积大、精度较低；裂区面积小、精度较高。', ok: true },
+      { t: '适合因素有主次之分，或某因素操作不便、需要大面积作业的情形。', ok: true },
+      { t: '操作繁琐、不容易更换水平的因素设置为裂区因素，便于调整、适合精细考察的因素设置为主区因素。', ok: false }
     ]
   }
 };
@@ -1301,7 +1304,8 @@ const ERRORS = [
     ],
     rowLabels: ['区组 I','区组 II','区组 III'],
     colLabels: ['小区 1','小区 2','小区 3','小区 4'],
-    options: ['区组内某品种重复、另一品种缺失','区组之间品种分配不一致','完全没有随机化','没有错误']
+    options: ['区组内某品种重复、另一品种缺失','区组之间品种分配不一致','完全没有随机化','没有错误'],
+    answer: 0
   },
   {
     title: '案例 B · 完全随机设计（5 个番茄品种 A–E × 4 次重复 = 20 盆）',
@@ -1313,7 +1317,8 @@ const ERRORS = [
     ],
     rowLabels: ['第 1 排','第 2 排','第 3 排','第 4 排'],
     colLabels: ['盆 1','盆 2','盆 3','盆 4','盆 5'],
-    options: ['重复数不均衡','试验单元按固定顺序排列、缺少随机化','盆数不正确','没有错误']
+    options: ['重复数不均衡','试验单元按固定顺序排列、缺少随机化','盆数不正确','没有错误'],
+    answer: 1
   },
   {
     title: '案例 C · 拉丁方设计（4 个黄瓜品种 A–D，4×4，含多处错误）',
@@ -1325,7 +1330,8 @@ const ERRORS = [
     ],
     rowLabels: ['行 1','行 2','行 3','行 4'],
     colLabels: ['列 1','列 2','列 3','列 4'],
-    options: ['仅第 1 行有重复','第 2 行重复且第 1 列也重复','行数与列数不等','没有错误']
+    options: ['仅第 1 行有重复','第 2 行重复且第 1 列也重复','行数与列数不等','没有错误'],
+    answer: 1
   },
   {
     title: '案例 D · 裂区设计（2 个区组 × 2 个主区 × 3 个裂区，主区 = 灌溉方式 I1/I2，裂区 = 番茄品种 V1–V3，含多处错误）',
@@ -1334,7 +1340,8 @@ const ERRORS = [
       ['I2·V1','I2·V2','I2·V3','I2·V1','I2·V1','I2·V2']
     ],
     rowLabels: ['区组 I','区组 II'],
-    options: ['仅区组 II 主区处理错误','区组 I 主区重复、区组 II 裂区重复，两处错误','裂区数量不对','没有错误']
+    options: ['仅区组 II 主区处理错误','区组 I 主区重复、区组 II 裂区重复，两处错误','裂区数量不对','没有错误'],
+    answer: 1
   },
   {
     title: '案例 E · 完全随机设计（3 个马铃薯品种 A–C × 5 次重复 = 15 个小区，含多处错误）',
@@ -1345,7 +1352,8 @@ const ERRORS = [
     ],
     rowLabels: ['第 1 行','第 2 行','第 3 行'],
     colLabels: ['小区 1','小区 2','小区 3','小区 4','小区 5'],
-    options: ['重复数不均衡','前两行按固定顺序排列、缺少随机化，且 C 少一次','小区数不对','没有错误']
+    options: ['重复数不均衡','前两行按固定顺序排列、缺少随机化，且 C 少一次','小区数不对','没有错误'],
+    answer: 1
   },
   {
     title: '案例 F · 拉丁方设计（5 个油菜品种 A–E，5×5）',
@@ -1358,7 +1366,8 @@ const ERRORS = [
     ],
     rowLabels: ['行 1','行 2','行 3','行 4','行 5'],
     colLabels: ['列 1','列 2','列 3','列 4','列 5'],
-    options: ['行数与列数不相等','每行每列都满足，但未进行行列随机化','某行有重复品种','没有错误']
+    options: ['行数与列数不相等','每行每列都满足，但未进行行列随机化','某行有重复品种','没有错误'],
+    answer: 1
   },
   {
     title: '案例 G · 随机区组设计（4 个区组 × 5 个水稻品种 A–E）',
@@ -1370,7 +1379,8 @@ const ERRORS = [
     ],
     rowLabels: ['区组 I','区组 II','区组 III','区组 IV'],
     colLabels: ['小区 1','小区 2','小区 3','小区 4','小区 5'],
-    options: ['区组 I、II 顺序相同，缺少区组内随机化','区组内品种不完整','区组数少于品种数','没有错误']
+    options: ['区组 I、II 顺序相同，缺少区组内随机化','区组内品种不完整','区组数少于品种数','没有错误'],
+    answer: 0
   },
   {
     title: '案例 H · 裂区设计（2 个区组 × 2 个主区 × 3 个裂区，主区 = 耕作方式 T1/T2，裂区 = 大豆品种 V1–V3）',
@@ -1379,7 +1389,8 @@ const ERRORS = [
       ['T1·V1','T1·V2','T1·V3','T2·V1','T2·V2','T2·V3']
     ],
     rowLabels: ['区组 I','区组 II'],
-    options: ['裂区数量不正确','主区水平完整，但主区顺序与裂区顺序均未随机','区组数太少','没有错误']
+    options: ['裂区数量不正确','主区水平完整，但主区顺序与裂区顺序均未随机','区组数太少','没有错误'],
+    answer: 1
   }
 ];
 
@@ -1439,16 +1450,16 @@ const DESIGNS = [
 ];
 
 const SCENARIOS = [
-  { text: '在同一间人工气候箱中摆放 5 个生菜品种，每品种 6 盆，箱内各层光照和温度基本均匀。' },
-  { text: '比较 6 个小麦品系，试验田沿东西方向有稳定的土壤含水量梯度，划分为 5 个区组。' },
-  { text: '比较 5 个花生品种，试验地南北向和东西向都存在土壤质地差异。' },
-  { text: '研究施肥方式（3 种，需机械撒施、不便频繁更换）与 4 个小麦品种的组合效应。' },
-  { text: '比较 4 个甘蔗品种，同一块试验田沿灌溉渠方向有稳定的水分梯度。' },
-  { text: '研究耕作深度（2 种，需大型农机作业）与 5 个玉米品种的组合效应。' },
-  { text: '4 个茶树品种，同一块茶园东西向和南北向都存在光照差异。' },
-  { text: '同一培养室内 30 个培养皿，环境一致，比较 5 种培养基对某种真菌的影响，每种 6 皿。' },
-  { text: '在 4 个不同海拔的试验点比较 3 个燕麦品种，每个试点内土壤条件一致。' },
-  { text: '比较 4 个水稻品种在 3 种灌溉量下的表现。' }
+  { text: '在同一间人工气候箱中摆放 5 个生菜品种，每品种 6 盆，箱内各层光照和温度基本均匀。', ans: 'crd' },
+  { text: '比较 6 个小麦品系，试验田沿东西方向有稳定的土壤含水量梯度，划分为 5 个区组。', ans: 'rcbd' },
+  { text: '比较 5 个花生品种，试验地南北向和东西向都存在土壤质地差异。', ans: 'ls' },
+  { text: '研究施肥方式（3 种，需机械撒施、不便频繁更换）与 4 个小麦品种的组合效应。', ans: 'sp' },
+  { text: '比较 4 个甘蔗品种，同一块试验田沿灌溉渠方向有稳定的水分梯度。', ans: 'rcbd' },
+  { text: '研究耕作深度（2 种，需大型农机作业）与 5 个玉米品种的组合效应。', ans: 'sp' },
+  { text: '4 个茶树品种，同一块茶园东西向和南北向都存在光照差异。', ans: 'ls' },
+  { text: '同一培养室内 30 个培养皿，环境一致，比较 5 种培养基对某种真菌的影响，每种 6 皿。', ans: 'crd' },
+  { text: '在 4 个不同海拔的试验点比较 3 个燕麦品种，每个试点内土壤条件一致。', ans: 'rcbd' },
+  { text: '比较 4 个水稻品种在 3 种灌溉量下的表现。', ans: 'sp' }
 ];
 
 const scAnswers = [];
@@ -1475,31 +1486,409 @@ const scAnswers = [];
   });
 })();
 
-/* ==================== 下载 JSON 文件 ==================== */
-function downloadJSON(obj, filename) {
-  const str = JSON.stringify(obj, null, 2);
-  const blob = new Blob([str], { type: 'application/json;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+/* ==================== 评分逻辑 ==================== */
+function gradeAll() {
+  const detail = {};
+  let total = 0;
+
+  // 1. CRD
+  {
+    const { t, r, sel, randTable, usedRandom } = crdState;
+    const N = t * r;
+    const cnt = new Array(t).fill(0);
+    let filled = 0;
+    sel.forEach(v => { if (v != null) { cnt[v]++; filled++; } });
+    const layoutOk = filled === N && cnt.every(c => c === r);
+    let layoutScore = 0;
+    if (filled === N) {
+      const dev = cnt.reduce((s, c) => s + Math.abs(c - r), 0);
+      layoutScore = Math.max(0, 8 - dev * 1.0);
+    }
+    let randomScore = 0;
+    let randomDesc = '';
+    if (usedRandom && randTable) {
+      randomScore += 2;
+      let orderOk = true;
+      for (let k = 0; k < N; k++) {
+        const unitId = randTable[k];
+        const expectVal = k % t;
+        if (sel[unitId - 1] !== expectVal) { orderOk = false; break; }
+      }
+      if (!orderOk) {
+        const seq = randTable.map(id => sel[id - 1]);
+        let blockOk = true;
+        for (let i = 0; i < seq.length; i += r) {
+          const v = seq[i];
+          for (let k = 0; k < r; k++) if (seq[i + k] !== v) { blockOk = false; break; }
+          if (!blockOk) break;
+        }
+        if (blockOk) orderOk = true;
+      }
+      if (orderOk) randomScore += 2;
+      randomDesc = orderOk ? '已生成随机数并按随机数排序填入' : '已生成随机数，但填入顺序未按随机数排序';
+    } else {
+      randomDesc = '未生成随机数参考';
+    }
+    detail.crd = {
+      score: +(layoutScore + randomScore).toFixed(1), max: 12,
+      ok: layoutOk && randomScore === 4,
+      desc: `布局${layoutOk ? '正确' : '有误'}；${randomDesc}`,
+      layoutScore: +layoutScore.toFixed(1), randomScore
+    };
+    total += layoutScore + randomScore;
+  }
+
+  // 2. RCBD（肥力梯度从左到右 => 区组应按列划分）
+  {
+    const { t, b, dir, sel, randTable, usedRandom } = rcbdState;
+    const { rows, cols } = dir === 'row' ? { rows: b, cols: t } : { rows: t, cols: b };
+    const totalCells = rows * cols;
+    let filled = 0;
+    sel.forEach(v => { if (v != null) filled++; });
+
+    const dirOk = dir === 'col';
+    const dirScore = dirOk ? 3 : 0;
+
+    let badBlocks = 0;
+    if (dir === 'col') {
+      for (let c = 0; c < cols; c++) {
+        const cnt = new Array(t).fill(0);
+        for (let r = 0; r < rows; r++) {
+          const v = sel[r * cols + c];
+          if (v != null) cnt[v]++;
+        }
+        if (cnt.some(x => x !== 1)) badBlocks++;
+      }
+    } else {
+      for (let r = 0; r < rows; r++) {
+        const cnt = new Array(t).fill(0);
+        for (let c = 0; c < cols; c++) {
+          const v = sel[r * cols + c];
+          if (v != null) cnt[v]++;
+        }
+        if (cnt.some(x => x !== 1)) badBlocks++;
+      }
+    }
+    let layoutScore = 0;
+    if (filled === totalCells) layoutScore = Math.max(0, 6 - badBlocks * 1.5);
+
+    let randomScore = 0;
+    let randomDesc = '';
+    const genCount = Array.isArray(randTable) ? randTable.filter(Boolean).length : 0;
+    if (genCount > 0) {
+      randomScore += 2 * genCount / b;
+      let orderOk = genCount === b;
+      for (let i = 0; i < b; i++) {
+        const rt = randTable[i];
+        if (!rt) continue;
+        const order = rt.order;
+        const expect = new Array(t);
+        order.forEach((pos, k) => { expect[pos] = k; });
+        let actual = [];
+        if (dir === 'col') {
+          for (let r = 0; r < rows; r++) actual.push(sel[r * cols + i]);
+        } else {
+          for (let c = 0; c < cols; c++) actual.push(sel[i * cols + c]);
+        }
+        for (let j = 0; j < t; j++) {
+          if (actual[j] !== expect[j]) { orderOk = false; break; }
+        }
+        if (!orderOk) break;
+      }
+      if (orderOk) randomScore += 2;
+      randomDesc = `已生成 ${genCount}/${b} 组区组随机数；` +
+        (orderOk ? '各区组均按随机数排序填入' : '区组内填入顺序未按随机数');
+    } else {
+      randomDesc = '未生成任何区组的随机数参考';
+    }
+
+    const layoutOk = filled === totalCells && badBlocks === 0 && dirOk;
+    detail.rcbd = {
+      score: +(dirScore + layoutScore + randomScore).toFixed(1), max: 13,
+      ok: layoutOk && randomScore === 4,
+      desc: `区组划分方向${dirOk ? '正确（按列，垂直于左右肥力梯度）' : '有误（应按列划分，而不是按行）'}；` +
+            `布局${badBlocks === 0 && filled === totalCells ? '完整' : `有 ${badBlocks} 个区组不完整或未填完`}；${randomDesc}`,
+      dirScore, layoutScore: +layoutScore.toFixed(1), randomScore
+    };
+    total += dirScore + layoutScore + randomScore;
+  }
+
+  // 3. LS
+  {
+    const { n, sel, rowPerm, colPerm, varPerm, usedRandom } = lsState;
+    let filled = 0;
+    sel.forEach(v => { if (v != null) filled++; });
+    let violations = 0;
+    for (let i = 0; i < n; i++) {
+      const cnt = new Array(n).fill(0);
+      for (let j = 0; j < n; j++) { const v = sel[i * n + j]; if (v != null) cnt[v]++; }
+      if (cnt.some(c => c !== 1)) violations++;
+    }
+    for (let j = 0; j < n; j++) {
+      const cnt = new Array(n).fill(0);
+      for (let i = 0; i < n; i++) { const v = sel[i * n + j]; if (v != null) cnt[v]++; }
+      if (cnt.some(c => c !== 1)) violations++;
+    }
+    let layoutScore = 0;
+    if (filled === n * n) layoutScore = Math.max(0, 10 - violations * 1.0);
+    const layoutOk = filled === n * n && violations === 0;
+
+    let randomScore = 0;
+    let randomDesc = '';
+    const ev = lsEvaluate();
+    const genCount = [rowPerm, colPerm, varPerm].filter(Boolean).length;
+    if (genCount > 0) {
+      randomScore += genCount / 3;                  /* 三组随机各 1/3 分 */
+      if (ev.rowOk) randomScore += 1;               /* ①行随机步骤 */
+      if (ev.colOk) randomScore += 1;               /* ②列随机步骤 */
+      if (ev.finalOk) randomScore += 2;             /* ③品种替换后的最终布局与随机结果一致 */
+      const flag = v => v ? '✓' : '✗';
+      randomDesc = `已生成 ${genCount}/3 组随机顺序；标准方(已给出) ①行随机${flag(ev.rowOk)} ②列随机${flag(ev.colOk)} ③品种替换后的最终布局${flag(ev.finalOk)}`;    } else {
+      randomDesc = '未生成行、列、品种任何随机顺序';
+    }
+
+    detail.ls = {
+      score: +(layoutScore + randomScore).toFixed(1), max: 15,
+      ok: layoutOk && randomScore === 5,
+      desc: `布局${layoutOk ? '正确' : `有 ${violations} 处行/列违规`}；${randomDesc}`,
+      layoutScore: +layoutScore.toFixed(1), randomScore
+    };
+    total += layoutScore + randomScore;
+  }
+
+  // 4. SP
+  {
+    const { m, s, b, dir, sel, randTable, usedRandom } = spState;
+    const width = m * s;
+    const { rows, cols } = dir === 'row' ? { rows: b, cols: width } : { rows: width, cols: b };
+    const totalCells = rows * cols;
+    let filled = 0;
+    sel.forEach(v => { if (v != null) filled++; });
+
+    let blockOk = true;
+    const blockIssues = [];
+    for (let bi = 0; bi < b; bi++) {
+      let seq = [];
+      if (dir === 'row') {
+        for (let c = 0; c < cols; c++) seq.push(sel[bi * cols + c]);
+      } else {
+        for (let r = 0; r < rows; r++) seq.push(sel[r * cols + bi]);
+      }
+      let i = 0;
+      while (i < seq.length) {
+        const cur = seq[i];
+        if (!cur) { i++; continue; }
+        let len = 0;
+        while (i + len < seq.length && seq[i + len] && seq[i + len].m === cur.m) len++;
+        if (len !== s) {
+          blockOk = false;
+          blockIssues.push('区组 ' + (bi + 1) + ' 的主区长度不等于裂区数');
+        }
+        if (len === s) {
+          const scnt = {};
+          for (let k = 0; k < len; k++) {
+            const v = seq[i + k].s;
+            scnt[v] = (scnt[v] || 0) + 1;
+          }
+          if (Object.keys(scnt).length !== s || Object.values(scnt).some(x => x !== 1)) {
+            blockOk = false;
+            blockIssues.push('区组 ' + (bi + 1) + ' 某主区内裂区品种不完整');
+          }
+        }
+        i += len;
+      }
+      const mcnt = {};
+      seq.forEach(v => { if (v) mcnt[v.m] = (mcnt[v.m] || 0) + 1; });
+      if (Object.keys(mcnt).length !== m || Object.values(mcnt).some(x => x !== s)) {
+        blockOk = false;
+        blockIssues.push('区组 ' + (bi + 1) + ' 主区处理不完整');
+      }
+    }
+
+    let layoutScore = 0;
+    if (filled === totalCells) layoutScore = blockOk ? 10 : Math.max(0, 10 - blockIssues.length * 1.5);
+
+    let randomScore = 0;
+    let randomDesc = '';
+    let genMain = 0, genSub = 0;
+    if (Array.isArray(randTable)) {
+      randTable.forEach(rt => {
+        if (rt && rt.mOrder) genMain++;
+        if (rt && rt.subRands) genSub += rt.subRands.filter(Boolean).length;
+      });
+    }
+    const genTotal = b * (1 + m);
+    const genCount = genMain + genSub;
+    if (genCount > 0) {
+      randomScore += 2 * genCount / genTotal;
+      let mainOk = genMain === b, subOk = genSub === b * m;
+      for (let bi = 0; bi < b; bi++) {
+        const rt = randTable[bi];
+        if (!rt || !rt.mOrder) continue;
+        let mSeq = [];
+        let subSeqs = [];
+        if (dir === 'row') {
+          for (let pi = 0; pi < m; pi++) {
+            const seg = [];
+            for (let c = pi * s; c < (pi + 1) * s; c++) seg.push(sel[bi * cols + c]);
+            subSeqs.push(seg);
+            mSeq.push(seg[0] ? seg[0].m : null);
+          }
+        } else {
+          for (let pi = 0; pi < m; pi++) {
+            const seg = [];
+            for (let r = pi * s; r < (pi + 1) * s; r++) seg.push(sel[r * cols + bi]);
+            subSeqs.push(seg);
+            mSeq.push(seg[0] ? seg[0].m : null);
+          }
+        }
+        if (mainOk) {
+          const mExpect = new Array(m);
+          rt.mOrder.forEach((pos, k) => { mExpect[pos] = k; });
+          for (let pi = 0; pi < m; pi++) {
+            if (mSeq[pi] !== mExpect[pi]) { mainOk = false; break; }
+          }
+        }
+        if (subOk) {
+          for (let pi = 0; pi < m; pi++) {
+            const sub = rt.subRands[pi];
+            if (!sub) continue;
+            const sExpect = new Array(s);
+            sub.order.forEach((pos, k) => { sExpect[pos] = k; });
+            for (let si = 0; si < s; si++) {
+              const v = subSeqs[pi][si];
+              if (!v || v.s !== sExpect[si]) { subOk = false; break; }
+            }
+            if (!subOk) break;
+          }
+        }
+        if (!mainOk && !subOk) break;
+      }
+      if (mainOk) randomScore += 1.5;
+      if (subOk) randomScore += 1.5;
+      randomDesc = `已生成主区 ${genMain}/${b} 组、裂区 ${genSub}/${b * m} 组随机数；` +
+        (mainOk ? '主区按随机数填入' : '主区未按随机数填入') +
+        '；' + (subOk ? '裂区按随机数填入' : '裂区未按随机数填入');
+    } else {
+      randomDesc = '未生成任何两级随机数参考';
+    }
+
+    const layoutOk = filled === totalCells && blockOk;
+    detail.sp = {
+      score: +(layoutScore + randomScore).toFixed(1), max: 15,
+      ok: layoutOk && randomScore === 5,
+      desc: `主区连续成块${blockOk ? '正确' : '有误：' + blockIssues.join('；')}；${randomDesc}`,
+      layoutScore: +layoutScore.toFixed(1), randomScore
+    };
+    total += layoutScore + randomScore;
+  }
+
+  // 5. 判断题
+  {
+    let right = 0, totalQ = 0;
+    ['crd', 'rcbd', 'ls', 'sp'].forEach(key => {
+      QUIZ[key].stmts.forEach((s, i) => {
+        totalQ++;
+        const ans = quizAnswers[key][i];
+        if (ans === s.ok) right++;
+      });
+    });
+    const unanswered = ['crd', 'rcbd', 'ls', 'sp'].reduce((n, key) =>
+      n + QUIZ[key].stmts.filter((_, i) => quizAnswers[key][i] === undefined).length, 0);
+    const score = right * 1;
+    detail.quiz = { score: +score.toFixed(1), max: 20, ok: right === totalQ,
+      desc: `答对 ${right}/${totalQ} 条` + (unanswered ? `（未判断 ${unanswered} 条）` : '') };
+    total += score;
+  }
+
+  // 6. 找错纠错
+  {
+    let right = 0;
+    ERRORS.forEach((c, i) => {
+      if (errAnswers[i] === c.answer) right++;
+    });
+    const score = right * 2;
+    detail.err = { score: +score.toFixed(1), max: 16, ok: right === ERRORS.length, desc: `答对 ${right}/${ERRORS.length} 题` };
+    total += score;
+  }
+
+  // 7. 情境选设计
+  {
+    let right = 0;
+    SCENARIOS.forEach((s, i) => {
+      if (scAnswers[i] === s.ans) right++;
+    });
+    const score = right * 0.9;
+    detail.sc = { score: +score.toFixed(1), max: 9, ok: right === SCENARIOS.length, desc: `答对 ${right}/${SCENARIOS.length} 题` };
+    total += score;
+  }
+
+  return { total: +total.toFixed(1), detail };
 }
 
-/* ==================== 提交逻辑（学生端：只保存答案，不评分） ==================== */
-$('#submit-btn').addEventListener('click', () => {
-  const name = $('#stu-name').value.trim();
-  const sid = $('#stu-id').value.trim();
-  const cls = $('#stu-class').value.trim();
-  const status = $('#submit-status');
+/* ==================== 提交与评分逻辑（学生端：提交后立即显示成绩） ==================== */
+const RESULT_LABELS = {
+  crd: '完全随机设计', rcbd: '随机区组设计', ls: '拉丁方设计', sp: '裂区设计',
+  quiz: '设计说明卡（判断题）', err: '找错纠错', sc: '情境选设计'
+};
 
-  if (!name || !sid) {
-    status.style.color = '#dc2626';
-    status.textContent = '✗ 请填写姓名和学号后再提交。';
-    return;
-  }
+function renderResultPanel(result) {
+  const panel = $('#result-panel');
+  panel.innerHTML = '';
+  panel.appendChild(mk('div', 'result-total', '得分：' + result.total + ' / 100'));
+
+  Object.keys(RESULT_LABELS).forEach(key => {
+    const d = result.detail[key];
+    if (!d) return;
+    const item = mk('div', 'result-item');
+    const head = mk('div', 'result-head');
+    head.appendChild(mk('span', 'result-name', RESULT_LABELS[key]));
+    head.appendChild(mk('span', 'result-score', d.score + ' / ' + d.max));
+    item.appendChild(head);
+    item.appendChild(mk('div', 'result-desc ' + (d.ok ? 'result-ok' : 'result-bad'),
+      (d.ok ? '✓ ' : '✗ ') + d.desc));
+
+    const sub = mk('div', 'result-sub');
+    if (key === 'quiz') {
+      ['crd', 'rcbd', 'ls', 'sp'].forEach(k => {
+        QUIZ[k].stmts.forEach((stmt, i) => {
+          const given = quizAnswers[k][i];
+          const right = given === stmt.ok;
+          const g = given === undefined ? '未作答' : (given ? '正确' : '错误');
+          const a = stmt.ok ? '正确' : '错误';
+          sub.appendChild(mk('div', right ? 'result-ok' : 'result-bad',
+            k.toUpperCase() + ' 第' + (i + 1) + '题：你选 ' + g + '，应为 ' + a));
+        });
+      });
+    } else if (key === 'err') {
+      ERRORS.forEach((c, i) => {
+        const given = errAnswers[i];
+        const right = given === c.answer;
+        const g = given === undefined ? '未作答' : c.options[given];
+        const a = c.options[c.answer];
+        sub.appendChild(mk('div', right ? 'result-ok' : 'result-bad',
+          '案例 ' + String.fromCharCode(65 + i) + '：你选 ' + g + '，应为 ' + a));
+      });
+    } else if (key === 'sc') {
+      const dname = Object.fromEntries(DESIGNS.map(x => [x.key, x.name]));
+      SCENARIOS.forEach((sc, i) => {
+        const given = scAnswers[i];
+        const right = given === sc.ans;
+        const g = given ? dname[given] : '未作答';
+        const a = dname[sc.ans];
+        sub.appendChild(mk('div', right ? 'result-ok' : 'result-bad',
+          '第' + (i + 1) + '题：你选 ' + g + '，应为 ' + a));
+      });
+    }
+    if (sub.childNodes.length) item.appendChild(sub);
+    panel.appendChild(item);
+  });
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#submit-btn').addEventListener('click', () => {
+  const status = $('#submit-status');
 
   const unfinished = [];
   if (!crdState.ready || crdState.sel.length === 0 || crdState.sel.some(v => v == null)) unfinished.push('完全随机设计：未填参数或布局图未填完');
@@ -1538,44 +1927,12 @@ $('#submit-btn').addEventListener('click', () => {
     return;
   }
 
-  const record = {
-    name, sid, cls,
-    time: new Date().toLocaleString('zh-CN'),
-    raw: {
-      crd: { t: crdState.t, r: crdState.r, sel: crdState.sel.slice(),
-             randTable: crdState.randTable ? crdState.randTable.slice() : null,
-             usedRandom: crdState.usedRandom },
-      rcbd: { t: rcbdState.t, b: rcbdState.b, dir: rcbdState.dir, sel: rcbdState.sel.slice(),
-              randTable: rcbdState.randTable.map(rt => rt ? { rnd: rt.rnd.slice(), order: rt.order.slice() } : null),
-              usedRandom: rcbdState.usedRandom },
-      ls: { n: lsState.n, sel: lsState.sel.slice(), usedRandom: lsState.usedRandom,
-            rowPerm: lsState.rowPerm, colPerm: lsState.colPerm, varPerm: lsState.varPerm,
-            baseSel: lsState.baseSel.map(row => row.slice()),
-            rowStage: lsState.rowStage.map(row => row.slice()),
-            colStage: lsState.colStage.map(row => row.slice()) },
-      sp: { m: spState.m, s: spState.s, b: spState.b, dir: spState.dir,
-            sel: spState.sel.map(o => o ? { m: o.m, s: o.s } : null),
-            usedRandom: spState.usedRandom,
-            randTable: spState.randTable.map(rt => rt ? {
-              mRnd: rt.mRnd.slice(), mOrder: rt.mOrder.slice(),
-              subRands: rt.subRands.map(sub => sub ? { rnd: sub.rnd.slice(), order: sub.order.slice() } : null)
-            } : null),
-            gate: { main: spGate.main, sub: spGate.sub, passed: spGate.passed } },
-      quiz: JSON.parse(JSON.stringify(quizAnswers)),
-      err: errAnswers.slice(),
-      sc: scAnswers.slice()
-    }
-  };
-
-  downloadJSON(record, `${sid}_${name}_生物统计实验答案.json`);
-
+  const result = gradeAll();
+  renderResultPanel(result);
   status.style.color = '#059669';
-  status.textContent = '✓ 已成功提交！答案文件已自动下载，请把下载的 JSON 文件发给老师，由老师评分。';
+  status.textContent = '✓ 已提交！总分 ' + result.total + ' / 100，详细评价见下方。';
   $('#submit-btn').disabled = true;
-  $('#submit-btn').textContent = '已提交';
-  $('#stu-name').disabled = true;
-  $('#stu-id').disabled = true;
-  $('#stu-class').disabled = true;
+  $('#submit-btn').textContent = '已提交并评分';
 });
 
 </script>
